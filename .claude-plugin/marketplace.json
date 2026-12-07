@@ -18,6 +18,11 @@
       "name": "git",
       "source": "./plugins/git",
       "description": "Git and GitHub workflow guidance: the git-workflow skill and a SessionStart short form."
+    },
+    {
+      "name": "docs",
+      "source": "./plugins/docs",
+      "description": "Document structure guidance: the document-structure skill. No hook."
     }
   ]
 }
