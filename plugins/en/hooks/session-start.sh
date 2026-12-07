@@ -4,7 +4,7 @@
 set -eu
 
 text=$(cat <<'EOF'
-English text (code comments, commits, PR titles, prompts, briefs, reports, docs). Before writing an agent prompt, a brief, a report or an English document, load the `en:english-writing` skill (Skill tool); it has the detail and the review criteria.
+English text (code comments, commits, PR titles, prompts, briefs, reports, docs). Before writing an agent prompt, a brief, a report or an English document, load the `en:english-writing` skill (Skill tool). It has the detail and the review criteria.
 - One point per sentence, at most 25 words unless a path or a command makes it longer. Conclusion first.
 - Active voice, present tense; name who acts, never an actor the source does not name.
 - When you shorten or rewrite, keep every fact, number, condition and qualifier; add nothing.
