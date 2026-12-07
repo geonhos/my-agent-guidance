@@ -1,5 +1,5 @@
 #!/bin/sh
-# Checks for the guidance repo: JSON files parse, the hook script passes bash -n
+# Checks for the guidance repo (runs standalone, needs only sh, jq and optionally git): JSON files parse, the hook script passes bash -n
 # (and shellcheck at error severity when installed), and its output is valid JSON
 # with a non-empty additionalContext. Run from anywhere; exits non-zero on the first failure.
 set -eu
@@ -10,7 +10,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 command -v jq >/dev/null 2>&1 || fail "jq is required"
 
-for f in .claude-plugin/marketplace.json plugins/ko/.claude-plugin/plugin.json plugins/ko/hooks/hooks.json .claude/harness.json; do
+for f in .claude-plugin/marketplace.json plugins/ko/.claude-plugin/plugin.json plugins/ko/hooks/hooks.json; do
   jq -e . "$f" >/dev/null 2>&1 || fail "$f does not parse as JSON"
   echo "ok: $f parses"
 done
@@ -49,4 +49,17 @@ printf '%s' "$out" | jq -r .hookSpecificOutput.additionalContext | grep -q 'ko:k
 echo "ok: hook output"
 
 grep -q '^name: korean-writing$' plugins/ko/skills/korean-writing/SKILL.md || fail "skill name"
+# Independence: this repository must not mention the tools that consume it. The deny regex is
+# built from parts so that this script does not match itself and is scanned like every other file.
+deny="har""ness|con""ductor|HARN""ESS_ROLE|Title""-ko"
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  files=$(git ls-files)
+else
+  files=$(find . -path ./.git -prune -o -type f -print)
+fi
+hits=$(printf '%s\n' "$files" | while IFS= read -r f; do
+  [ -f "$f" ] && grep -I -n -i -E "$deny" "$f" /dev/null || true
+done)
+[ -z "$hits" ] || { printf '%s\n' "$hits" >&2; fail "tracked files mention a consumer of this repository"; }
+echo "ok: independence"
 echo "PASS"

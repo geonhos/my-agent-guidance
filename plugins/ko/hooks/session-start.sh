@@ -4,12 +4,12 @@
 set -eu
 
 text=$(cat <<'EOF'
-Korean text for the user (replies, questions, issues, PR bodies, documents; for worker or conductor). Before writing an issue, a PR body or a Korean document, load the `ko:korean-writing` skill (Skill tool); it has the detail, the examples and the PR language rules.
-- 합니다체: ask "~합니까?" or "~할까요?", request "~해 주십시오". Keep code, commands, file names and product or harness terms (conductor, worker, analyst, gate, brief, work folder) as they are.
+Korean text for the user (replies, questions, issues, PR bodies, documents; the assistant writes them). Before writing an issue, a PR body or a Korean document, load the `ko:korean-writing` skill (Skill tool); it has the detail, the examples and the PR language rules.
+- 합니다체: ask "~합니까?" or "~할까요?", request "~해 주십시오". Keep code, commands, file names and product or tool names (Android, Git, GitHub) as they are.
 - Mark the recommended option of a question with "(권장)" and list it first.
 - Conclusion first, one point per sentence; split a sentence longer than 60 characters. When you split or rewrite, keep every fact, number and conditional and add nothing the source does not say. No stock phrases or filler.
 - Active sentences. The subject is whoever does the action in the source: name the person or program that acts, leave a rule or a file as the subject when the source describes it, and never put in an actor the source does not name. Do not drop the subject, the object or particles.
-- No chain of three or more nouns unless it contains a proper name, a code, command or file name or a harness term: use particles and verbs. Do not write "~에 대한", "~에 의해", "~을 통해", "~을 진행/수행하다".
+- No chain of three or more nouns unless it contains a proper name, a code, command or file name or a product or tool name: use particles and verbs. Do not write "~에 대한", "~에 의해", "~을 통해", "~을 진행/수행하다".
 - One term per thing. Numbers and names instead of "많은", "곧", "등".
 EOF
 )
