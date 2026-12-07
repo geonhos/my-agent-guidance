@@ -18,7 +18,7 @@ Enterprise "테크니컬 라이팅 10계명", Microsoft Korean style guide, MOLE
   "~해야 합니다", not "~하세요" / "~하십시오".
 - Fragments without a verb ending are fine inside tables and lists.
 - Keep code, commands and file names as they are.
-- In a PR body these stay English: the headings `## Summary` and `## Test plan` and the `Fixes #N` line (GitHub parses `Fixes`). The PR title and commit messages are English too.
+- Keep fixed tokens as they are: template headings such as `## Summary` and `## Test plan`, keyword lines such as `Fixes #N`, labels, code.
 - Do not rewrite existing issues or documents only to change the register.
 
 ## Sentences
