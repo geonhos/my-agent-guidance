@@ -18,7 +18,7 @@ Claude Code plugin marketplace입니다. 작업별 guidance를 묶음마다 plug
 
 `docs`의 구성은 다음과 같습니다.
 
-- `document-structure` skill: 문서를 만들거나 구조를 고치기 전에 불러옵니다. 대상은 README, 결정 기록, 조사 노트, 문제를 해결하는 페이지, how-to, 계획입니다. 문서 종류마다 쓰는 절과 모든 문서에 적용하는 규칙, 구조를 검토하는 기준이 들어 있습니다. 문장 스타일은 다루지 않습니다.
+- `document-structure` skill: 문서를 만들거나 구조를 고치기 전에 불러옵니다. 대상은 README, 결정 기록, 조사 노트, probe 노트입니다. 문제를 해결하는 페이지, how-to, 계획도 대상입니다. 문서 종류마다 쓰는 절과 모든 문서에 적용하는 규칙, 구조를 검토하는 기준이 들어 있습니다. 문장 스타일은 다루지 않습니다.
 - hook은 없습니다. skill `description`이 문서를 쓸 때 skill을 불러오게 합니다. 모든 세션의 context에 넣을 내용은 없습니다.
 
 web, backend, commit 형식 묶음은 아직 없습니다.

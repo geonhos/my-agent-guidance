@@ -14,8 +14,8 @@ Decisions", and the Diátaxis framework.
 
 ## Which kind to write
 
-| You want to record | Kind | Where it lives |
-|--------------------|------|----------------|
+| You want to record | Kind | Where it lives or its form |
+|--------------------|------|----------------------------|
 | What the project is and how to install and use it | README | `README.md` |
 | A decision and why it was taken | Decision record | a numbered file `NNNN-<slug>.md` |
 | A question or claim under test and its result | Research / probe note | `YYYY-MM-DD-<slug>.md` for a dated note |
