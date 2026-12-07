@@ -1,0 +1,88 @@
+# my-agent-guidance
+
+Claude Code plugin marketplace입니다. 작업별 guidance를 plugin 한 개에 묶어 둡니다.
+
+harness 저장소는 process 절차만 다룹니다. 한국어 문서 작성처럼 작업에 따라 달라지는 규칙은 이 저장소에서 따로 관리합니다. harness는 이 저장소의 이름을 알지 못합니다. 설치한 writing guidance skill을 Skill tool로 불러 쓸 뿐입니다.
+
+## Plugin 목록
+
+| plugin | 내용 |
+|--------|------|
+| `ko` | 한국어 글쓰기 규칙: `korean-writing` skill과 SessionStart hook |
+
+`ko`의 구성은 다음과 같습니다.
+
+- `korean-writing` skill: 이슈, PR 본문, 한국어 문서를 쓸 때 불러오는 전체 규칙입니다. 끝에 reviewer용 Style 기준이 있습니다.
+- SessionStart hook: 규칙의 짧은 형태를 `additionalContext`로 넣습니다. startup, resume, clear, compact에서 실행하며 약 400 token입니다.
+
+web, backend, docs, commit 형식 묶음은 아직 없습니다.
+
+## 켜는 방법
+
+marketplace를 등록하고 plugin을 설치한 뒤 `enabledPlugins`에 켭니다.
+
+```text
+/plugin marketplace add geonhos/my-agent-guidance
+/plugin install ko@my-agent-guidance
+```
+
+`enabledPlugins`는 다음 두 곳 중 한 곳에 씁니다.
+
+- 사용자 범위: `~/.claude/settings.json`. 모든 저장소에 적용됩니다.
+- 저장소 범위: 대상 저장소에 커밋하는 `.claude/settings.json`. 그 저장소에만 적용됩니다.
+
+```json
+{
+  "enabledPlugins": {
+    "ko@my-agent-guidance": true
+  }
+}
+```
+
+`.claude/settings.local.json`에는 쓰지 마십시오. harness lane은 주 폴더의 이 파일을 물려받지 않습니다. 그러면 lane의 worker에는 plugin이 없습니다.
+
+저장소 범위로만 켜도 plugin이 그 기기에 설치되어 있어야 로드됩니다. 그래서 기기마다 `/plugin install`을 한 번 실행해야 합니다.
+
+## 바뀌지 않는 이름
+
+harness 쪽 문서와 설정이 아래 이름을 참조합니다. 바꾸려면 harness와 함께 고쳐야 합니다.
+
+| 대상 | 이름 |
+|------|------|
+| marketplace | `my-agent-guidance` |
+| plugin | `ko` |
+| skill | `ko:korean-writing` |
+| `enabledPlugins` 키 | `ko@my-agent-guidance` |
+
+- skill `description`은 이슈, PR 본문, 한국어 문서, README를 쓸 때 불러오게 유지합니다.
+- SessionStart hook 출력은 짧게 유지합니다. 모든 role의 context에 들어가기 때문입니다.
+- plugin manifest에는 `version`을 쓰지 않습니다. 버전은 commit SHA로 정해지고, commit마다 갱신됩니다.
+
+## harness 형식은 다시 정의하지 않습니다
+
+이 저장소는 harness가 소유한 형식을 정의하거나 바꾸지 않습니다. 다음 형식은 harness의 것입니다.
+
+- reviewer 보고서의 `## Style` section 형태
+  (`Style: <n> items` 줄과 bullet)
+- `Title-ko:`와 `[ko: ...]` 줄
+- worker 보고서의 형태, `VERDICT:`, `reviewed:`
+
+`korean-writing` skill은 harness 용어를 예시로만 씁니다. 파일을 읽으라고 요구하지도 않습니다.
+
+## 검사
+
+```sh
+sh tests/check.sh
+```
+
+다음을 확인합니다.
+
+- JSON 파일의 문법과 이름 규칙
+- hook 스크립트의 `bash -n`과 shellcheck(error 수준)
+- hook 출력의 JSON 형식
+
+`.claude/harness.json`의 `test`가 이 명령을 가리킵니다.
+
+## Verification
+
+로드 시험 결과는 [docs/probes.md](docs/probes.md)에 있습니다.

@@ -1,0 +1,44 @@
+#!/bin/sh
+# Checks for the guidance repo: JSON files parse, the hook script passes bash -n
+# (and shellcheck at error severity when installed), and its output is valid JSON
+# with a non-empty additionalContext. Run from anywhere; exits non-zero on the first failure.
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+command -v jq >/dev/null 2>&1 || fail "jq is required"
+
+for f in .claude-plugin/marketplace.json plugins/ko/.claude-plugin/plugin.json plugins/ko/hooks/hooks.json .claude/harness.json; do
+  jq -e . "$f" >/dev/null 2>&1 || fail "$f does not parse as JSON"
+  echo "ok: $f parses"
+done
+
+# Stable-names contract: marketplace my-agent-guidance, plugin ko, no manifest version.
+[ "$(jq -r .name .claude-plugin/marketplace.json)" = "my-agent-guidance" ] || fail "marketplace name"
+[ "$(jq -r '.plugins[0].name' .claude-plugin/marketplace.json)" = "ko" ] || fail "marketplace plugin name"
+[ "$(jq -r .name plugins/ko/.claude-plugin/plugin.json)" = "ko" ] || fail "plugin name"
+[ "$(jq 'has("version")' plugins/ko/.claude-plugin/plugin.json)" = "false" ] || fail "plugin.json must have no version"
+[ "$(jq '.plugins[0] | has("version")' .claude-plugin/marketplace.json)" = "false" ] || fail "marketplace entry must have no version"
+echo "ok: stable names"
+
+hook=plugins/ko/hooks/session-start.sh
+[ -x "$hook" ] || fail "$hook is not executable"
+bash -n "$hook" || fail "bash -n $hook"
+echo "ok: bash -n $hook"
+if command -v shellcheck >/dev/null 2>&1; then
+  shellcheck -s bash -S error "$hook" tests/check.sh || fail "shellcheck"
+  echo "ok: shellcheck"
+else
+  echo "skip: shellcheck not installed"
+fi
+
+out=$("$hook") || fail "$hook exited non-zero"
+printf '%s' "$out" | jq -e '.hookSpecificOutput.hookEventName == "SessionStart" and (.hookSpecificOutput.additionalContext | length > 100)' >/dev/null \
+  || fail "hook output is not SessionStart additionalContext JSON"
+printf '%s' "$out" | jq -r .hookSpecificOutput.additionalContext | grep -q '(권장)' || fail "short form lost the (권장) marker"
+echo "ok: hook output"
+
+grep -q '^name: korean-writing$' plugins/ko/skills/korean-writing/SKILL.md || fail "skill name"
+echo "PASS"
