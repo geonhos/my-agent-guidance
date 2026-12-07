@@ -10,6 +10,7 @@ Claude Code plugin marketplace입니다. 작업별 guidance를 묶음마다 plug
 |--------|------|
 | `ko` | 한국어 글쓰기 규칙: `korean-writing` skill과 SessionStart hook |
 | `en` | 영어로 글을 쓰는 규칙: `english-writing` skill과 SessionStart hook |
+| `git` | Git과 GitHub 작업 규칙: `git-workflow` skill과 SessionStart hook |
 
 `ko`의 구성은 다음과 같습니다.
 
@@ -21,7 +22,12 @@ Claude Code plugin marketplace입니다. 작업별 guidance를 묶음마다 plug
 - `english-writing` skill은 전체 규칙입니다. agent prompt, task brief, report, wiki page, 영어 문서를 쓸 때 불러옵니다. 끝에 영어 글을 검토할 때 쓰는 Style 기준이 있습니다.
 - SessionStart hook: 규칙의 짧은 형태를 `additionalContext`로 넣습니다. startup, resume, clear, compact에서 실행하며 약 190 token입니다.
 
-web, backend, docs, commit 형식 묶음은 아직 없습니다.
+`git`의 구성은 다음과 같습니다.
+
+- `git-workflow` skill: 이슈, branch 이름, commit 메시지, PR, label을 다룰 때 불러오는 전체 규칙입니다. 끝에 변경을 검토할 때 쓰는 기준이 있습니다.
+- SessionStart hook: 규칙의 짧은 형태를 `additionalContext`로 넣습니다. startup, resume, clear, compact에서 실행하며 약 160 token입니다.
+
+web, backend, docs 묶음은 아직 없습니다.
 
 ## 켜는 방법
 
@@ -31,6 +37,7 @@ marketplace를 등록하고 plugin을 설치한 뒤 `enabledPlugins`에 켭니�
 /plugin marketplace add geonhos/my-agent-guidance
 /plugin install ko@my-agent-guidance
 /plugin install en@my-agent-guidance
+/plugin install git@my-agent-guidance
 ```
 
 `enabledPlugins`는 다음 두 곳 중 한 곳에 씁니다.
@@ -42,7 +49,8 @@ marketplace를 등록하고 plugin을 설치한 뒤 `enabledPlugins`에 켭니�
 {
   "enabledPlugins": {
     "ko@my-agent-guidance": true,
-    "en@my-agent-guidance": true
+    "en@my-agent-guidance": true,
+    "git@my-agent-guidance": true
   }
 }
 ```
@@ -60,13 +68,16 @@ Claude Code 문서에 따르면 저장소 범위로만 켜도 plugin이 기기�
 | marketplace | `my-agent-guidance` |
 | plugin | `ko` |
 | plugin | `en` |
+| plugin | `git` |
 | skill | `ko:korean-writing` |
 | skill | `en:english-writing` |
+| skill | `git:git-workflow` |
 
-- `enabledPlugins` 키는 `ko@my-agent-guidance`와 `en@my-agent-guidance`입니다. 이름을 바꾸면 이 키를 쓰는 `settings.json`을 모두 고쳐야 합니다.
+- `enabledPlugins` 키는 `ko@my-agent-guidance`, `en@my-agent-guidance`, `git@my-agent-guidance`입니다. 이름을 바꾸면 이 키를 쓰는 `settings.json`을 모두 고쳐야 합니다.
 - plugin manifest에 `version`을 추가하지 마십시오. `version`이 없으면 plugin은 commit을 따라갑니다.
-- `ko`의 skill `description`은 이슈, PR 본문, 한국어 문서, README를 쓸 때 불러오게 유지합니다.
-- `en`의 skill `description`은 다음 글을 쓸 때 불러오게 유지합니다. agent prompt, task brief, report, wiki page, 영어 문서입니다.
+- `ko:korean-writing`의 `description`은 다음 글을 쓸 때 불러오게 유지합니다. 이슈, PR 본문, 한국어 문서, README입니다.
+- `en:english-writing`의 `description`은 다음 글을 쓸 때 불러오게 유지합니다. agent prompt, task brief, report, wiki page, 영어 문서입니다.
+- `git:git-workflow`의 `description`은 다음 경우에 불러오게 유지합니다. 이슈, 브랜치, commit, PR을 만들 때입니다. 이슈에 label을 붙이거나 닫을 때입니다. merge할 때입니다.
 - SessionStart hook 출력은 짧게 유지합니다. 모든 세션의 context에 들어가기 때문입니다.
 - 이 규칙을 자동으로 확인하는 검사는 없습니다.
 

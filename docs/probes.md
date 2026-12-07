@@ -50,3 +50,28 @@
 
 - 3번의 응답이 `ko` hook 블록("Korean text for the user")을 보고했습니다. 이 기기의 설정에 `ko`가 켜져 있기 때문입니다. `en`의 결과에는 영향이 없습니다.
 - 시험하지 않은 것: GitHub 원격 marketplace 설치(`en@my-agent-guidance`)입니다. `ko`와 같은 이유로 `main`에 merge된 뒤에 시험할 수 있습니다.
+
+## `git` plugin
+
+2026-12-07, Claude Code 2.1.337. 모든 실행은 headless 세션(`claude -p --model haiku`)이고 `--plugin-dir`만 썼습니다. 작업 폴더는 빈 폴더(`/tmp/git-probe-cwd`)입니다. 실행은 5회입니다. 상한은 4회였고, 5번째는 리뷰 뒤에 한 번 더 했습니다. `--settings` 경로는 쓰지 않았습니다. 그래서 `~/.claude/plugins`에 흔적이 없다고 추정합니다. 그 폴더는 확인하지 않았습니다.
+
+| 확인 | 결과 |
+|------|------|
+| (a) headless 세션에서 skill이 로드됩니다 | 로드됩니다. 해석된 이름은 `git:git-workflow`입니다. |
+| (b) SessionStart hook 출력이 세션 context에 들어갑니다 | 들어갑니다. 세션이 "Git and GitHub conventions."로 시작하는 블록을 인용했습니다. |
+| (c) plugin이 없어도 prompt가 exit 0으로 끝납니다 | exit 0입니다. `git:git-workflow`는 보이지 않고 hook 블록은 `NONE`입니다. |
+| `ko`와 함께 켜도 둘 다 로드됩니다 | 로드됩니다. 두 hook 블록이 모두 들어왔고 두 skill이 같이 보였습니다. 단 `ko`가 새 사본인지는 이 실행으로 알 수 없습니다(4번, 5번). |
+
+### 실행
+
+1. `--plugin-dir plugins/git`. 이름에 `git`이 든 skill을 물었더니 `git:git-workflow`와 `superpowers:using-git-worktrees`가 나왔습니다. hook 블록이 들어왔습니다.
+2. `--plugin-dir plugins/git`로 `git:git-workflow`를 이름 그대로 호출했습니다. 호출이 성공했습니다. 본문에 `## Labels`, `## Review criteria`와 "SessionStart hook carries the short form"이 있습니다.
+3. plugin 없음. 1번과 prompt가 다릅니다. 1번은 hook 블록의 첫 12단어를 물었습니다. 3번은 블록이 없으면 `NONE`이라고 답하게 했습니다. exit 0, `git` plugin의 skill은 없고 hook 블록은 `NONE`입니다.
+4. `--plugin-dir plugins/git`와 `--plugin-dir plugins/ko`를 함께 줬습니다. 두 hook 블록이 모두 있고 두 skill이 모두 보였습니다. 그러나 이 실행은 새 `ko` 사본이 로드됐다는 증거가 아닙니다. 사용자 scope에도 `ko`가 켜져 있고, 그 오래된 사본도 비슷한 블록을 냅니다.
+5. `--plugin-dir plugins/ko`만 줬습니다. `Korean text for the user`로 시작하는 블록을 모두 복사하게 했습니다. exit 0입니다. 블록은 하나이고 끝이 "the fixed-token rule"입니다. 오래된 사본의 끝은 "the PR language rules"입니다. 새 hook 문구는 `--plugin-dir`에서 왔습니다. 사용자 scope의 오래된 블록은 이 세션에 나타나지 않았습니다.
+
+### 알아 둘 점
+
+- **hook 본문의 이름**: hook 본문이 `git:git-workflow`를 가리킵니다. 이 이름을 바꾸면 hook도 고쳐야 합니다.
+- **hook 크기**: hook 본문은 약 670자이며 약 160 token입니다. `ko`와 함께 켜면 두 hook을 합쳐 약 560 token입니다.
+- **시험하지 않은 것**: GitHub 원격 marketplace 설치입니다. `ko`와 같은 이유로, 이 plugin이 `main`에 merge된 뒤에 시험할 수 있습니다.

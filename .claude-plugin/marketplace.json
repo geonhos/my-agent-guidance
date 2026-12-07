@@ -13,6 +13,11 @@
       "name": "en",
       "source": "./plugins/en",
       "description": "English writing guidance: the english-writing skill and a SessionStart short form."
+    },
+    {
+      "name": "git",
+      "source": "./plugins/git",
+      "description": "Git and GitHub workflow guidance: the git-workflow skill and a SessionStart short form."
     }
   ]
 }
