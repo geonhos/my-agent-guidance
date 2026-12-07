@@ -63,7 +63,14 @@ Claude Code 문서에 따르면 저장소 범위로만 켜도 plugin이 기기�
 
 - `enabledPlugins` 키는 `ko@my-agent-guidance`와 `git@my-agent-guidance`입니다. 이름을 바꾸면 이 키를 쓰는 `settings.json`을 모두 고쳐야 합니다.
 - plugin manifest에 `version`을 추가하지 마십시오. `version`이 없으면 plugin은 commit을 따라갑니다.
-- skill `description`은 이슈, PR 본문, 한국어 문서, README를 쓸 때 불러오게 유지합니다.
+- `ko:korean-writing`의 `description`은 다음 경우에 불러오게 유지합니다.
+  - 이슈를 쓰기 전입니다.
+  - PR 본문을 쓰기 전입니다.
+  - 한국어 문서나 README를 쓰기 전입니다.
+- `git:git-workflow`의 `description`은 다음 경우에 불러오게 유지합니다.
+  - 이슈, 브랜치, commit, PR을 만들기 전입니다.
+  - 이슈에 label을 붙이거나 이슈를 닫기 전입니다.
+  - merge 전입니다.
 - SessionStart hook 출력은 짧게 유지합니다. 모든 세션의 context에 들어가기 때문입니다.
 - 이 규칙을 자동으로 확인하는 검사는 없습니다.
 

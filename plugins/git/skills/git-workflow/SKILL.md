@@ -29,7 +29,7 @@ Sources: Conventional Commits 1.0.0, Chris Beams, "How to Write a Git Commit Mes
 - Follow-up body: what you found, where (`file:line`), in which pull request or review, and why the current pull request did not absorb it.
 - A `needs-user` body says what the person must do or decide, and the date or event it waits for.
 - Put a plan, and the answers to its questions, on the issue as the body or a comment. Do not put them in repository files.
-- File a follow-up issue at once, not at the end of the work. This covers flaky-test records, bugs outside the current change, reminders, review items left after the fix round, and items that wait for a person.
+- File a follow-up issue at once, not at the end of the work. This covers flaky-test records, bugs outside the current change, reminders, review items that the current pull request does not fix, and items that wait for a person.
 - A flaky-test record has `flake` in its title. A recurrence is a comment on that issue, not a new issue.
 - Ask a decision that blocks the work now. Do not file it as an issue.
 - Close a `follow-up` issue that has had no comment or pull request for 14 days as not planned, with a one-line reason. Never close one that carries `needs-user` this way.

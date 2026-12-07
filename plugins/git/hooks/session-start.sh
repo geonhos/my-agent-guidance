@@ -1,6 +1,7 @@
 #!/bin/bash
 # SessionStart hook of the git plugin: print the Git and GitHub short form as additionalContext JSON.
 # Runs on macOS bash 3.2 (no jq, no bash 4 features). The full rules are in the git-workflow skill.
+# The hook text must not contain an apostrophe: bash 3.2 fails to parse it inside $(cat <<'EOF' ...) and the hook then prints nothing.
 set -eu
 
 text=$(cat <<'EOF'
