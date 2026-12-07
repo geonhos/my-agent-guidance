@@ -45,31 +45,19 @@ Claude Code 문서에 따르면 저장소 범위로만 켜도 plugin이 기기�
 
 ## 바뀌지 않는 이름
 
-다른 저장소가 아래 이름을 참조하므로 바꾸지 마십시오. `ko@my-agent-guidance` 키는 각 저장소나 사용자의 `settings.json`에 있습니다. 이름을 바꾸면 그 키를 쓰는 `settings.json`을 모두 고쳐야 합니다.
+다른 저장소가 아래 이름을 참조합니다. 이름을 바꾸지 마십시오.
 
 | 대상 | 이름 |
 |------|------|
 | marketplace | `my-agent-guidance` |
 | plugin | `ko` |
 | skill | `ko:korean-writing` |
-| `enabledPlugins` 키 | `ko@my-agent-guidance` |
 
+- `enabledPlugins` 키는 `ko@my-agent-guidance`입니다. 이름을 바꾸면 이 키를 쓰는 `settings.json`을 모두 고쳐야 합니다.
+- plugin manifest에 `version`을 추가하지 마십시오. `version`이 없으면 plugin은 commit을 따라갑니다.
 - skill `description`은 이슈, PR 본문, 한국어 문서, README를 쓸 때 불러오게 유지합니다.
 - SessionStart hook 출력은 짧게 유지합니다. 모든 세션의 context에 들어가기 때문입니다.
-- plugin manifest에는 `version`을 쓰지 않습니다. 버전은 commit SHA로 정해지고, commit마다 갱신됩니다.
-
-## 검사
-
-```sh
-sh tests/check.sh
-```
-
-다음을 확인합니다.
-
-- JSON 파일의 문법과 이름 규칙
-- hook 스크립트의 `bash -n`과 shellcheck(error 수준)
-- hook 출력의 JSON 형식
-- 추적 파일에 이 저장소를 쓰는 도구의 이름이 없는지 (이 저장소는 그 도구를 알지 못합니다)
+- 이 규칙을 자동으로 확인하는 검사는 없습니다.
 
 ## Verification
 
