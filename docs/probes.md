@@ -1,4 +1,4 @@
-# 로드 시험 결과
+# plugin을 로드해 본 결과
 
 2026-12-07, Claude Code 2.1.337. #525 단계 1입니다. 모든 실행은 `HARNESS_ROLE=worker claude -p --model haiku`입니다. 작업 폴더는 빈 폴더(`/tmp/ko-probe-cwd`)입니다. 실행은 4회입니다(상한 8회).
 
@@ -22,7 +22,7 @@
 
 - **이름**: plugin skill의 이름은 `ko:korean-writing`입니다. 기존 `korean-writing` 링크가 남아 있으면 두 이름이 같이 보입니다. harness 쪽 단계 2에서 링크를 지우면 하나만 남습니다.
 - **hook 본문의 이름**: hook 본문이 `ko:korean-writing`을 가리킵니다. 이 이름을 바꾸면 hook도 고쳐야 합니다.
-- **`--settings`의 부작용**: 4번 실행이 `~/.claude/plugins/`에 흔적을 남겼습니다. `known_marketplaces.json`과 `installed_plugins.json`에 항목을 쓰고, `data/` 아래에 빈 폴더 둘을 만들었습니다. 이 시험이 만든 것만 지웠고 다른 항목은 그대로입니다. 같은 시험을 다시 하면 같은 흔적이 남습니다.
+- **`--settings`의 부작용**: 4번 실행이 `~/.claude/plugins/`에 흔적을 남겼습니다. `known_marketplaces.json`과 `installed_plugins.json`에 항목을 쓰고, `data/` 아래에 빈 폴더 둘을 만들었습니다. implementer가 이 시험이 만든 항목만 지웠습니다. 다른 항목은 그대로입니다. 같은 시험을 다시 하면 같은 흔적이 남습니다.
 - **버전**: 그 흔적의 `version`은 commit SHA의 앞 12자(`6ed8817bd85a`)였습니다. manifest에 `version`이 없기 때문이며, 의도한 동작입니다.
 - **시험하지 않은 것**: 두 가지입니다. GitHub 원격 marketplace 설치(`/plugin marketplace add geonhos/my-agent-guidance`)와 `harness lane` 안의 worker입니다.
   - 원격 설치는 plugin이 `main`에 merge된 뒤에 할 수 있습니다. 시험하면 `~/.claude`가 바뀝니다.

@@ -21,7 +21,14 @@ done
 [ "$(jq -r .name plugins/ko/.claude-plugin/plugin.json)" = "ko" ] || fail "plugin name"
 [ "$(jq 'has("version")' plugins/ko/.claude-plugin/plugin.json)" = "false" ] || fail "plugin.json must have no version"
 [ "$(jq '.plugins[0] | has("version")' .claude-plugin/marketplace.json)" = "false" ] || fail "marketplace entry must have no version"
+[ "$(jq -r '.plugins[0].source' .claude-plugin/marketplace.json)" = "./plugins/ko" ] || fail "marketplace plugin source"
+[ -d "$(jq -r '.plugins[0].source' .claude-plugin/marketplace.json)" ] || fail "marketplace plugin source is not a directory"
 echo "ok: stable names"
+
+# SessionStart must fire on startup, resume, clear and compact; the command must run the hook script.
+[ "$(jq -r '.hooks.SessionStart[0].matcher' plugins/ko/hooks/hooks.json)" = "startup|resume|clear|compact" ] || fail "hooks.json SessionStart matcher"
+jq -r '.hooks.SessionStart[0].hooks[0].command' plugins/ko/hooks/hooks.json | grep -q 'hooks/session-start\.sh' || fail "hooks.json command does not run session-start.sh"
+echo "ok: hooks.json"
 
 hook=plugins/ko/hooks/session-start.sh
 [ -x "$hook" ] || fail "$hook is not executable"
@@ -38,6 +45,7 @@ out=$("$hook") || fail "$hook exited non-zero"
 printf '%s' "$out" | jq -e '.hookSpecificOutput.hookEventName == "SessionStart" and (.hookSpecificOutput.additionalContext | length > 100)' >/dev/null \
   || fail "hook output is not SessionStart additionalContext JSON"
 printf '%s' "$out" | jq -r .hookSpecificOutput.additionalContext | grep -q '(권장)' || fail "short form lost the (권장) marker"
+printf '%s' "$out" | jq -r .hookSpecificOutput.additionalContext | grep -q 'ko:korean-writing' || fail "short form does not name ko:korean-writing"
 echo "ok: hook output"
 
 grep -q '^name: korean-writing$' plugins/ko/skills/korean-writing/SKILL.md || fail "skill name"
