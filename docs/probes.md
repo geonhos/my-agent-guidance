@@ -24,6 +24,6 @@
 - **hook 본문의 이름**: hook 본문이 `ko:korean-writing`을 가리킵니다. 이 이름을 바꾸면 hook도 고쳐야 합니다.
 - **`--settings`의 부작용**: 4번 실행이 `~/.claude/plugins/`에 흔적을 남겼습니다. `known_marketplaces.json`과 `installed_plugins.json`에 항목을 쓰고, `data/` 아래에 빈 폴더 둘을 만들었습니다. 작성자가 이 시험이 만든 항목만 지웠습니다. 다른 항목은 그대로입니다. 같은 시험을 다시 하면 같은 흔적이 남습니다.
 - **버전**: 그 흔적의 `version`은 commit SHA의 앞 12자(`6ed8817bd85a`)였습니다. manifest에 `version`이 없기 때문이며, 의도한 동작입니다.
-- **시험하지 않은 것**: 두 가지입니다. GitHub 원격 marketplace 설치와 git worktree 안의 세션입니다.
-  - 원격 설치(`/plugin marketplace add geonhos/my-agent-guidance`)는 plugin이 `main`에 merge된 뒤에 할 수 있습니다. 시험하면 `~/.claude`가 바뀝니다.
-  - worktree 안의 세션은 plugin을 켜는 쪽에서 확인할 일입니다.
+- **시험하지 않은 것**: GitHub 원격 marketplace 설치입니다.
+  - 설치 명령은 `/plugin marketplace add geonhos/my-agent-guidance`입니다.
+  - plugin이 `main`에 merge된 뒤에 시험할 수 있습니다. 시험하면 `~/.claude`가 바뀝니다.

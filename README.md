@@ -39,7 +39,7 @@ marketplace를 등록하고 plugin을 설치한 뒤 `enabledPlugins`에 켭니�
 }
 ```
 
-`.claude/settings.local.json`에는 쓰지 마십시오. git worktree와 headless 세션(`claude -p`)은 사용자 범위 설정과 커밋된 설정을 읽습니다. 개인용 `settings.local.json`은 적용되지 않을 수 있습니다.
+`settings.local.json`은 git이 추적하지 않아 새 worktree나 다른 clone에는 없습니다.
 
 Claude Code 문서에 따르면 저장소 범위로만 켜도 plugin이 기기에 설치되어 있어야 합니다. 그래서 기기마다 `/plugin install`을 한 번 실행해야 합니다. 다만 원격 설치를 시험하지 않아서 이 동작은 확인하지 못했습니다. 자세한 내용은 [docs/probes.md](docs/probes.md)에 있습니다.
 
