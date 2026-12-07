@@ -8,6 +8,11 @@
       "name": "ko",
       "source": "./plugins/ko",
       "description": "Korean writing guidance: the korean-writing skill and a SessionStart short form."
+    },
+    {
+      "name": "coding",
+      "source": "./plugins/coding",
+      "description": "Behaviour rules for changing code: the code-changes skill and a SessionStart short form."
     }
   ]
 }
