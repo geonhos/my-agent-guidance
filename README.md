@@ -13,6 +13,7 @@ Claude Code plugin marketplace입니다. 작업별 guidance를 묶음마다 plug
 | `git` | Git과 GitHub 작업 규칙: `git-workflow` skill과 SessionStart hook |
 | `docs` | 문서의 구조를 정하는 규칙: `document-structure` skill. hook은 없습니다 |
 | `coding` | 코드를 고칠 때 지키는 행동 규칙: `code-changes` skill과 SessionStart hook |
+| `testing` | 테스트를 쓰고 실행하는 규칙: `test-writing` skill과 SessionStart hook |
 
 `ko`의 구성은 다음과 같습니다.
 
@@ -40,6 +41,12 @@ Claude Code plugin marketplace입니다. 작업별 guidance를 묶음마다 plug
 - SessionStart hook: 규칙의 짧은 형태를 `additionalContext`로 넣습니다. startup, resume, clear, compact에서 실행하며 약 200 token입니다.
 - 출처: 이 plugin의 규칙은 Jiayuan Zhang이 Karpathy의 글에서 정리한 `CLAUDE.md`(https://github.com/multica-ai/andrej-karpathy-skills)에서 일부를 골라 고쳐 쓴 것입니다. MIT License 고지문은 `plugins/coding/NOTICE`에 있습니다.
 
+`testing`의 구성은 다음과 같습니다.
+
+- `test-writing` skill은 전체 규칙입니다. 다음 경우에 불러옵니다. 테스트를 추가하거나 고치거나 검토하기 전입니다. 실행할 테스트를 고르기 전입니다. 테스트가 실패하거나 불안정할 때입니다. 끝에 diff에서 확인하는 검토 기준이 있습니다.
+- SessionStart hook: 규칙의 짧은 형태를 `additionalContext`로 넣습니다. startup, resume, clear, compact에서 실행하며 약 190 token입니다.
+- 출처: Kent Beck의 "Test Desiderata", "Software Engineering at Google", Martin Fowler의 글 두 편입니다. 문장은 이 plugin에서 새로 썼습니다. 링크는 `test-writing` skill의 `## Sources`에 있습니다.
+
 web, backend 묶음은 아직 없습니다.
 
 ## 켜는 방법
@@ -53,6 +60,7 @@ marketplace를 등록하고 plugin을 설치한 뒤 `enabledPlugins`에 켭니�
 /plugin install git@my-agent-guidance
 /plugin install docs@my-agent-guidance
 /plugin install coding@my-agent-guidance
+/plugin install testing@my-agent-guidance
 ```
 
 `enabledPlugins`는 다음 두 곳 중 한 곳에 씁니다.
@@ -67,7 +75,8 @@ marketplace를 등록하고 plugin을 설치한 뒤 `enabledPlugins`에 켭니�
     "en@my-agent-guidance": true,
     "git@my-agent-guidance": true,
     "docs@my-agent-guidance": true,
-    "coding@my-agent-guidance": true
+    "coding@my-agent-guidance": true,
+    "testing@my-agent-guidance": true
   }
 }
 ```
@@ -88,19 +97,22 @@ Claude Code 문서에 따르면 저장소 범위로만 켜도 plugin이 기기�
 | plugin | `git` |
 | plugin | `docs` |
 | plugin | `coding` |
+| plugin | `testing` |
 | skill | `ko:korean-writing` |
 | skill | `en:english-writing` |
 | skill | `git:git-workflow` |
 | skill | `docs:document-structure` |
 | skill | `coding:code-changes` |
+| skill | `testing:test-writing` |
 
-- `enabledPlugins` 키는 `ko@my-agent-guidance`, `en@my-agent-guidance`, `git@my-agent-guidance`, `docs@my-agent-guidance`, `coding@my-agent-guidance`입니다. 이름을 바꾸면 이 키를 쓰는 `settings.json`을 모두 고쳐야 합니다.
+- `enabledPlugins` 키는 `ko@my-agent-guidance`, `en@my-agent-guidance`, `git@my-agent-guidance`, `docs@my-agent-guidance`, `coding@my-agent-guidance`, `testing@my-agent-guidance`입니다. 이름을 바꾸면 이 키를 쓰는 `settings.json`을 모두 고쳐야 합니다.
 - plugin manifest에 `version`을 추가하지 마십시오. `version`이 없으면 plugin은 commit을 따라갑니다.
 - `ko:korean-writing`의 `description`은 다음 글을 쓸 때 불러오게 유지합니다. 이슈, PR 본문, 한국어 문서, README입니다.
 - `en:english-writing`의 `description`은 다음 글을 쓸 때 불러오게 유지합니다. agent prompt, task brief, report, wiki page, 영어 문서입니다.
 - `git:git-workflow`의 `description`은 다음 경우에 불러오게 유지합니다. 이슈, 브랜치, commit, PR을 만들 때입니다. 이슈에 label을 붙이거나 닫을 때입니다. merge할 때입니다.
 - `docs:document-structure`의 `description`은 문서를 만들거나 구조를 고치기 전에 불러오게 유지합니다. 대상은 README, 결정 기록, 조사 노트, probe 노트입니다. 문제를 해결하는 페이지, how-to, 계획도 대상입니다.
 - `coding:code-changes`의 `description`은 코드를 쓰거나 고치거나 검토할 때 불러오게 유지합니다.
+- `testing:test-writing`의 `description`은 다음 경우에 불러오게 유지합니다. 테스트를 추가하거나 고치거나 검토하기 전입니다. 실행할 테스트를 고르기 전입니다. 테스트가 실패하거나 불안정할 때입니다.
 - SessionStart hook 출력은 짧게 유지합니다. 모든 세션의 context에 들어가기 때문입니다.
 - 이 규칙을 자동으로 확인하는 검사는 없습니다.
 

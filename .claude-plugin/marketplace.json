@@ -28,6 +28,11 @@
       "name": "coding",
       "source": "./plugins/coding",
       "description": "Behaviour rules for changing code: the code-changes skill and a SessionStart short form."
+    },
+    {
+      "name": "testing",
+      "source": "./plugins/testing",
+      "description": "Rules for writing and running tests: the test-writing skill and a SessionStart short form."
     }
   ]
 }
