@@ -23,6 +23,11 @@
       "name": "docs",
       "source": "./plugins/docs",
       "description": "Document structure guidance: the document-structure skill. No hook."
+    },
+    {
+      "name": "coding",
+      "source": "./plugins/coding",
+      "description": "Behaviour rules for changing code: the code-changes skill and a SessionStart short form."
     }
   ]
 }
