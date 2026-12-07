@@ -30,14 +30,14 @@
 
 # plugin `docs`를 로드해 본 결과
 
-2026-12-07, Claude Code 2.1.337. 모든 실행은 headless 세션(`claude -p --model haiku`)입니다. 작업 폴더는 빈 폴더(`/tmp/docs-probe-cwd`)입니다. 실행은 3회입니다(상한 4회). `--plugin-dir`만 썼고 `--settings`는 쓰지 않았으므로 `~/.claude/plugins`에 흔적이 남지 않습니다.
+2026-12-07, Claude Code 2.1.337. 모든 실행은 headless 세션(`claude -p --model haiku`)입니다. 작업 폴더는 빈 폴더(`/tmp/docs-probe-cwd`)입니다. 실행은 3회입니다(상한 4회). `--plugin-dir`만 썼고 `--settings`는 쓰지 않았습니다. 그래서 `~/.claude/plugins`에 흔적이 남지 않았다고 추정합니다. 그 폴더는 확인하지 않았습니다.
 
 ## 결과
 
 | 확인 | 결과 |
 |------|------|
 | (a) headless 세션에서 skill이 로드됩니다 | 로드됩니다. 해석된 이름은 `docs:document-structure`입니다. |
-| 로드한 본문이 plugin의 SKILL.md입니다 | 맞습니다. 본문이 `Use this before you create or restructure a document.`로 시작하고 `## Review criteria` 절로 끝납니다. |
+| 로드한 본문이 plugin의 SKILL.md입니다 | 맞습니다. 본문은 제목 `# Document structure guide`로 시작합니다. 모델이 제목 다음의 첫 문장 `Use this before you create or restructure a document.`를 인용했고, 본문은 `## Review criteria` 절로 끝납니다. |
 | (b) SessionStart hook | 해당 없습니다. `docs`에는 `hooks/` 폴더가 없습니다. |
 | (c) plugin이 없어도 같은 prompt가 exit 0으로 끝납니다 | exit 0입니다. 이름에 `document`가 든 skill이 없어 `NONE`이 나왔습니다. |
 
@@ -49,5 +49,5 @@
 
 ## 한계
 
-- 모델이 본문을 인용한 결과로 확인했습니다. 파일과의 바이트 단위 비교는 하지 않았습니다.
+- 모델이 본문을 인용한 결과로 확인했습니다. 파일을 바이트 단위로 비교하지는 않았습니다.
 - marketplace 경로로 켜는 시험과 GitHub 원격 설치는 하지 않았습니다. 이 두 가지는 `ko` 절의 내용이 그대로 적용된다고 가정하지 않고 시험하지 않은 것으로 둡니다.

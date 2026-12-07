@@ -6,7 +6,7 @@ description: "Document structure guide: which document kind to write and its sec
 # Document structure guide
 
 Use this before you create or restructure a document. It covers structure only: which kinds exist, their
-sections and order, frontmatter, size, where a document lives and how it ends. Sentence style and paragraph
+sections and order, frontmatter, size, where a document lives and its lifecycle. Sentence style and paragraph
 style belong to the language guides enabled for the repository. This guide does not restate them.
 
 Two public sources shape the decision record and the how-to: Michael Nygard, "Documenting Architecture
@@ -16,16 +16,16 @@ Decisions", and the Diátaxis framework.
 
 | You want to record | Kind | Where it lives |
 |--------------------|------|----------------|
-| What a repository or plugin is and how to use it | README | `README.md` |
+| What the project is and how to install and use it | README | `README.md` |
 | A decision and why it was taken | Decision record | a numbered file `NNNN-<slug>.md` |
-| The result of a measurement or a check | Research / probe note | a dated file `YYYY-MM-DD-<slug>.md` |
-| A trap that cost time and how to avoid it | Troubleshooting page | one page per trap |
-| A procedure someone repeats | How-to | one page per task |
+| A question or claim under test and its result | Research / probe note | `YYYY-MM-DD-<slug>.md` for a dated note |
+| A trap and its fix | Troubleshooting page | one page per trap |
+| A procedure | How-to | — |
 | Findings and a proposed course of action | Plan | the issue body or a comment |
-| Per-command or per-key facts | Reference document | organised per command or key |
+| Per-command or per-config-key facts | Reference document | organised per command or config key |
 
-A reference document and an architecture document have no skeleton here. Apply the all-documents rules and the
-reference rule below.
+A reference document and an architecture document have no skeleton here. Apply the all-documents rules. For a
+reference document, also apply the reference rule below.
 
 ## Rules for all documents
 
@@ -146,9 +146,6 @@ Date, tool versions, run count (and its cap), cost.
 ## Check             (or a final numbered step)
 ```
 
-- Write each step as one command or one action someone can run.
-- End with a check that shows the task worked.
-
 ## Plan or design proposal
 
 A plan lives on the issue, as the body or as a comment. It is not a file in the repository. Record the answers to its questions on the same issue, in one comment.
@@ -179,4 +176,4 @@ Report an item when a document that the change adds or restructures:
 - puts anything but the result first in a research note;
 - states the size of a collection in an undated document.
 
-These are Minor findings, not style items.
+Report these as ordinary findings, not as sentence-style items.
