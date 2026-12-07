@@ -33,10 +33,10 @@ Use these rules when you write, edit or review code. They favour caution over sp
 
 ## Review criteria
 Check only the lines a change adds, edits or deletes. Report an item when:
-- a changed line does not trace to the request: reformatting, a reworded comment or restructured code the task did not need (rules 6, 9);
+- a changed line does not trace to the request (rules 6, 9). Examples: reformatting, a reworded comment, a renamed identifier, restructured code the task did not need;
 - the change leaves an import, variable or function that it made unused (rule 8);
 - new code does not follow the naming or layout of the code around it (rule 7).
 For each item give `file:line`, a short quote and the rule number. Collect the items in one list and use the report shape the review asks for.
 
 ## Source
-Adapted from CLAUDE.md in https://github.com/multica-ai/andrej-karpathy-skills (commit 2c60614) by Jiayuan Zhang, MIT License; derived from Andrej Karpathy's post https://x.com/karpathy/status/2015883857489522876. Rule 3, the no-test fallback in rule 10, and the review criteria are this repository's additions. License notice: NOTICE at the plugin root.
+Adapted from CLAUDE.md in https://github.com/multica-ai/andrej-karpathy-skills (commit 2c60614) by Jiayuan Zhang, MIT License; derived from Andrej Karpathy's post https://x.com/karpathy/status/2015883857489522876. Rule 3, the second sentence of rule 6, the no-test fallback in rule 10, and the review criteria are this plugin's additions. License notice: NOTICE at the plugin root.

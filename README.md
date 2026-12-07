@@ -20,7 +20,7 @@ Claude Code plugin marketplace입니다. 작업별 guidance를 묶음마다 plug
 
 - `code-changes` skill: 코드를 쓰거나 고치거나 검토할 때 불러오는 전체 규칙입니다. 끝에 diff에서 확인하는 검토 기준이 있습니다.
 - SessionStart hook: 규칙의 짧은 형태를 `additionalContext`로 넣습니다. startup, resume, clear, compact에서 실행하며 약 200 token입니다.
-- 출처: Jiayuan Zhang이 Karpathy의 글에서 정리한 `CLAUDE.md`(https://github.com/multica-ai/andrej-karpathy-skills)에서 일부를 골라 고쳐 썼습니다. MIT License 고지문은 `plugins/coding/NOTICE`에 있습니다.
+- 출처: 이 저장소는 Jiayuan Zhang이 Karpathy의 글에서 정리한 `CLAUDE.md`(https://github.com/multica-ai/andrej-karpathy-skills)에서 일부를 골라 고쳐 썼습니다. MIT License 고지문은 `plugins/coding/NOTICE`에 있습니다.
 
 web, backend, docs, commit 형식 묶음은 아직 없습니다.
 
@@ -64,7 +64,8 @@ Claude Code 문서에 따르면 저장소 범위로만 켜도 plugin이 기기�
 
 - `enabledPlugins` 키는 `ko@my-agent-guidance`와 `coding@my-agent-guidance`입니다. 이름을 바꾸면 이 키를 쓰는 `settings.json`을 모두 고쳐야 합니다.
 - plugin manifest에 `version`을 추가하지 마십시오. `version`이 없으면 plugin은 commit을 따라갑니다.
-- skill `description`은 이슈, PR 본문, 한국어 문서, README를 쓸 때 불러오게 유지합니다.
+- `ko:korean-writing`의 `description`은 이슈, PR 본문, 한국어 문서, README를 쓸 때 불러오게 유지합니다.
+- `coding:code-changes`의 `description`은 코드를 쓰거나 고치거나 검토할 때 불러오게 유지합니다.
 - SessionStart hook 출력은 짧게 유지합니다. 모든 세션의 context에 들어가기 때문입니다.
 - 이 규칙을 자동으로 확인하는 검사는 없습니다.
 

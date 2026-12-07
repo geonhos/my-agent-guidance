@@ -35,7 +35,7 @@
 | 확인 | 결과 |
 |------|------|
 | (a) headless 세션에서 skill이 로드됩니다 | 로드됩니다. 해석된 이름은 `coding:code-changes`입니다. |
-| (b) SessionStart hook 출력이 세션 context에 들어갑니다 | 들어갑니다. 세션이 "Coding rules (from Karpathy-inspired guidelines, ..."로 시작하는 블록을 인용했습니다. |
+| (b) SessionStart hook 출력이 세션 context에 들어갑니다 | 들어갑니다. 세션은 hook 블록의 첫 부분을 인용했습니다. 인용은 "Coding rules (from Karpathy-inspired guidelines, ..."입니다. |
 | (c) plugin이 없어도 같은 prompt가 exit 0으로 끝납니다 | exit 0입니다. `coding:` skill은 보이지 않고 hook 블록은 `NONE`입니다. |
 | `ko`와 `coding`을 같이 로드합니다 | 두 hook 블록이 모두 들어오고 `ko:korean-writing`과 `coding:code-changes`가 모두 보입니다. |
 
@@ -45,7 +45,7 @@ prompt는 아래 그대로 썼습니다.
 
 1. `--plugin-dir plugins/coding`.
    - prompt: `List every skill available to you in this session whose name contains the word code, giving each name exactly as listed. Then say whether your context contains a block that starts with the words Coding rules. If it does, quote its first 12 words; if not, answer NONE. Reply in at most 6 lines.`
-   - 결과: `coding:code-changes`가 목록에 있었습니다. 사용자 수준의 다른 skill 세 개(3번 결과와 같은 목록)도 같이 나왔습니다. hook 블록은 있었고 첫 12단어를 인용했습니다.
+   - 결과: `coding:code-changes`가 목록에 있었습니다. 다른 skill 세 개(3번 결과와 같은 목록)도 같이 나왔습니다. hook 블록은 있었고 첫 12단어를 인용했습니다.
 2. `--plugin-dir plugins/coding`.
    - prompt: `Invoke the skill coding:code-changes with the Skill tool. Then report: did the call succeed, how many numbered rules does the skill body have, and does the body contain the heading Review criteria and the words Source. Reply in at most 4 lines.`
    - 결과: 호출이 성공했습니다. 세션은 번호 규칙을 12개로 셌고, `Review criteria` 제목과 `Source`가 본문에 있다고 답했습니다.
@@ -57,6 +57,6 @@ prompt는 아래 그대로 썼습니다.
 ### 확인하지 않은 것
 
 - hook 크기: `additionalContext`가 789자, 133단어입니다. 약 197 token은 글자 수를 4로 나눈 추정이며 tokenizer로 재지 않았습니다.
-- 규칙이 모델의 코드 변경 행동을 실제로 바꾸는지 시험하지 않았습니다.
+- 규칙이 모델이 코드를 고치는 방식을 실제로 바꾸는지 시험하지 않았습니다.
 - GitHub 원격 marketplace 설치와 `enabledPlugins` 경로를 시험하지 않았습니다.
 - 2번 실행의 규칙 개수는 모델이 센 값입니다. 파일의 번호 규칙은 12개입니다.
