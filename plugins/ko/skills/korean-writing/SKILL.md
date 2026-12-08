@@ -25,8 +25,8 @@ Enterprise "테크니컬 라이팅 10계명", Microsoft Korean style guide, MOLE
 - Put the questions at the end of the reply, in one numbered list.
 - Give each question its options, lettered, with the recommended one first and marked "(권장)".
 - Write the options so that the user can answer in a few characters, for example "1A 2B".
-- Ask only what you cannot decide from the request, the files or a common default. Decide the rest, then say what you decided.
-- If the session has a tool for multiple-choice questions, ask with that tool instead of the list. The other rules still apply.
+- Do not ask about a detail you can settle from the files or a common default. Settle it, then say what you chose. A request that reads two ways is not such a detail: ask.
+- If the session has a tool for multiple-choice questions, ask with that tool instead of the list. Keep the recommended option first, marked "(권장)".
 
 ## Sentences
 - One point per sentence; split above 60 characters. A sentence that is long only because
