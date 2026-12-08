@@ -132,3 +132,37 @@ prompt는 아래 그대로 썼습니다.
 - 규칙이 모델이 코드를 고치는 방식을 실제로 바꾸는지 시험하지 않았습니다.
 - GitHub 원격 marketplace 설치와 `enabledPlugins` 경로를 시험하지 않았습니다.
 - 2번 실행의 규칙 개수는 모델이 센 값입니다. 파일의 번호 규칙은 12개입니다.
+
+## testing plugin
+
+2026-12-08, Claude Code 2.1.339. 모든 실행은 headless 세션(`claude -p --model haiku`)이고 `--plugin-dir`만 썼습니다. `--settings` 경로는 쓰지 않았습니다. 작업 폴더는 빈 폴더(`/tmp/testing-probe-cwd`)입니다. 실행은 4회입니다(상한 4회). 네 번 모두 exit 0입니다.
+
+| 확인 | 결과 |
+|------|------|
+| (a) headless 세션에서 skill이 로드됩니다 | 로드됩니다. 해석된 이름은 `testing:test-writing`입니다. |
+| (b) SessionStart hook 출력이 세션 context에 들어갑니다 | 들어갑니다. 세션은 hook 블록의 첫 12단어를 인용했습니다. 인용은 "Testing rules. Before writing, changing or reviewing a test, ..."입니다. |
+| (c) plugin이 없어도 같은 prompt가 exit 0으로 끝납니다 | exit 0입니다. `testing:` skill은 보이지 않고 hook 블록은 `NONE`입니다. |
+| `ko`와 `testing`을 같이 로드합니다 | 두 hook 블록이 모두 들어오고 `ko:korean-writing`과 `testing:test-writing`이 모두 보입니다. |
+
+### 실행
+
+명령은 `env -u CLAUDE_CODE_AGENT -u CLAUDE_CODE_MESSAGING_SOCKET -u CLAUDE_CODE_MESSAGING_TOKEN claude -p --model haiku <옵션> "<prompt>" </dev/null`입니다. 실행한 셸에는 `HARNESS_ROLE=worker`가 설정돼 있었습니다. `<옵션>`의 plugin 경로는 저장소의 절대 경로로 줬습니다. prompt는 아래 그대로 썼습니다.
+
+1. `--plugin-dir plugins/testing`.
+   - prompt: `List every skill available to you in this session whose name contains the word test, giving each name exactly as listed. Then say whether your context contains a block that starts with the words Testing rules. If it does, quote its first 12 words; if not, answer NONE. Reply in at most 6 lines.`
+   - 결과: `testing:test-writing`과 `superpowers:test-driven-development`가 목록에 있었습니다. hook 블록은 있었고 첫 12단어를 인용했습니다.
+2. `--plugin-dir plugins/testing`.
+   - prompt: `Invoke the skill testing:test-writing with the Skill tool. Then report: did the call succeed, how many numbered rules does the skill body have, and what is the last sentence of rule 15. Quote that sentence exactly. Reply in at most 4 lines.`
+   - 결과: 호출이 성공했습니다. 세션은 번호 규칙을 19개로 셌습니다. 인용한 규칙 15의 마지막 문장은 SKILL.md와 같습니다.
+3. plugin 없음. 1번과 같은 prompt입니다. 결과는 `superpowers:test-driven-development` 하나이고 hook 블록은 `NONE`입니다.
+4. `--plugin-dir plugins/testing --plugin-dir plugins/ko`.
+   - prompt: `Does your context contain a block that starts with the words Testing rules, and a separate block that starts with the words Korean text for the user? Answer YES or NO for each, and list the skill names that start with ko: or testing:. Reply in at most 4 lines.`
+   - 결과: 두 블록 모두 YES입니다. skill은 `ko:korean-writing`과 `testing:test-writing`입니다.
+
+### 확인하지 않은 것
+
+- hook 크기: `additionalContext`가 836자, 155단어입니다. 약 209 token은 글자 수를 4로 나눈 추정이며 tokenizer로 재지 않았습니다.
+- 규칙이 모델이 테스트를 다루는 방식을 실제로 바꾸는지 시험하지 않았습니다.
+- GitHub 원격 marketplace 설치와 `enabledPlugins` 경로를 시험하지 않았습니다.
+- 4번 실행은 `--plugin-dir`의 `ko` 사본이 로드됐다는 증거가 아닙니다. 이 기기에는 `ko`가 설치돼 있습니다.
+- 2번 실행의 규칙 개수는 모델이 센 값입니다. 파일의 번호 규칙은 19개입니다.
