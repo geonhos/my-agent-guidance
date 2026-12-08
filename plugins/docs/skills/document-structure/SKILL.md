@@ -51,7 +51,6 @@ Skeleton. Sections marked optional can be left out.
 ## Uninstall          (optional)
 ## How it works / Workflow   (optional, short)
 ## Commands / Contents       (table)
-## Stable names       (optional: names other repositories depend on; do not rename)
 ## Where things are   (links to reference, decisions, research)
 ## Tests / Verification
 ```
@@ -59,7 +58,6 @@ Skeleton. Sections marked optional can be left out.
 - Keep install, setup, workflow and commands in the README. Move edge cases and full option lists to a reference document.
 - Say in the first paragraph what the project is and what it is not.
 - State an unverified behaviour as unverified, and link to the note that records the check.
-- List the names other repositories reference in a "do not rename" table.
 
 ## Reference document
 
