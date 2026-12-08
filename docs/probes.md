@@ -137,7 +137,11 @@ prompt는 아래 그대로 썼습니다.
 
 2026-12-08, Claude Code 2.1.339. 모든 실행은 headless 세션(`claude -p --model haiku`)이고 `--plugin-dir`만 썼습니다. `--settings` 경로는 쓰지 않았습니다. 작업 폴더는 빈 폴더(`/tmp/testing-probe-cwd`)입니다. 실행은 4회입니다(상한 4회). 네 번 모두 exit 0입니다.
 
-이 절의 실행은 PR #12를 merge하기 전에 했습니다. 실행에 쓴 hook과 `SKILL.md`는 브랜치 commit `bfe2661`의 내용과 같습니다. 실행 뒤에 commit `206afe7`이 hook 첫 줄과 규칙 15의 마지막 문장을 고쳤습니다. 그래서 이 절이 인용한 hook 첫 줄과 규칙 15의 문장은 지금 파일과 다릅니다. probe는 다시 실행하지 않았습니다. 아래에 적은 hook 크기는 실행한 시점의 값이 아닙니다. `206afe7`의 hook을 잰 값이며, 지금 hook도 같습니다.
+이 절의 실행은 PR #12를 merge하기 전에 했습니다. 실행에 쓴 hook과 `SKILL.md`는 브랜치 commit `bfe2661`의 내용과 같습니다.
+
+실행 뒤에 commit `206afe7`이 hook 첫 줄과 규칙 15의 마지막 문장을 고쳤습니다. 그래서 이 절이 인용한 hook 첫 줄은 지금 파일과 다릅니다. 2번 실행에서 `SKILL.md`와 비교한 규칙 15의 문장도 지금 파일과 다릅니다. probe는 다시 실행하지 않았습니다.
+
+아래에 적은 hook 크기는 실행한 시점의 값이 아닙니다. `206afe7`의 hook을 잰 값이며, 지금 hook도 같습니다. 실행에 쓴 `bfe2661`의 hook은 `additionalContext`가 823자, 152단어입니다. 글자 수를 4로 나눈 추정으로는 약 206 token입니다.
 
 | 확인 | 결과 |
 |------|------|
