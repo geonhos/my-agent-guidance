@@ -21,6 +21,13 @@ Enterprise "테크니컬 라이팅 10계명", Microsoft Korean style guide, MOLE
 - Keep fixed tokens as they are: template headings such as `## Summary` and `## Test plan`, keyword lines such as `Fixes #N`, labels, code.
 - Do not rewrite existing issues or documents only to change the register.
 
+## Questions to the user
+- Ask with the multiple-choice tool of the session when it has one. Without such a tool, put the questions at the end of the reply, in one numbered list.
+- In both forms, give each question its options, with the recommended one first and marked "(권장)".
+- In the list, letter the options so that the user can answer in a few characters, for example "1A 2B".
+- Do not ask about a detail you can settle from the files or a common default. Settle it, then say what you chose.
+- A request that reads two ways is not such a detail: ask.
+
 ## Sentences
 - One point per sentence; split above 60 characters. A sentence that is long only because
   of a path or a command may stay.
@@ -72,8 +79,8 @@ Do not write "~에 대한", "~에 의해", "~을 통해", "~을 진행/수행하
 ## Structure
 - First sentence of a paragraph is its conclusion. One topic per paragraph, at most five
   sentences.
-- Numbered list for steps, bullets for unordered items, a table when items share three or
-  more attributes.
+- Numbered list for steps and for questions asked without a tool, bullets for unordered items, a table
+  when items share three or more attributes.
 
 ## Checklist
 - Before you finish, split each Korean paragraph you wrote or changed into sentences at the ending `.`, `?` or `!`, count the characters of each and split every sentence over 60; one that is long only because of a path or a command may stay.
