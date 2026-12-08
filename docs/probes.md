@@ -161,7 +161,7 @@ prompt는 아래 그대로 썼습니다.
 
 ### 확인하지 않은 것
 
-- hook 크기: `additionalContext`가 823자, 152단어입니다. 약 206 token은 글자 수를 4로 나눈 추정이며 tokenizer로 재지 않았습니다.
+- hook 크기: `additionalContext`가 836자, 155단어입니다. 약 209 token은 글자 수를 4로 나눈 추정이며 tokenizer로 재지 않았습니다.
 - 규칙이 모델이 테스트를 다루는 방식을 실제로 바꾸는지 시험하지 않았습니다.
 - GitHub 원격 marketplace 설치와 `enabledPlugins` 경로를 시험하지 않았습니다.
 - 4번 실행은 `--plugin-dir`의 `ko` 사본이 로드됐다는 증거가 아닙니다. 이 기기에는 `ko`가 설치돼 있습니다.

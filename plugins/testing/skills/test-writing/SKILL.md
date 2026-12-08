@@ -32,7 +32,7 @@ Use these rules when you write, change, run or review tests. They aim at tests t
 14. Before you report the work as done, run the full suite once. If the repository defines a check command for a change (CI configuration, contributing guide), run that instead. If the repository marks part of the suite as slow or CI-only, you may skip that part; say in the report which part you skipped. Report the command and its result.
 
 ## When a test fails
-15. Treat a failing test as a finding about the code, and fix the code. Change the test only when the request changes the behaviour it asserts; say so in your report. If you believe the test is wrong for another reason, do not change it. Stop and report the test, the failure output, why you think it is wrong, and any written source it contradicts (a specification or a repository document).
+15. Treat a failing test as a finding about the code, and fix the code. Change the test only when the request changes the behaviour it asserts; say so in your report. If you believe the test is wrong for another reason, do not change it. Stop and report the test, the failure output and why you think it is wrong. Also name any written source it contradicts (a specification or a repository document).
 16. Never delete, skip or weaken a test to make it pass. Weakening includes a looser assertion, a wider tolerance, a caught exception, and code that special-cases the test's input. If you cannot make the test pass, stop and report the failure with its output.
 17. A failure in a test your change does not touch is still a failure. Before you call it unrelated, show that the test does not reach the code you changed, or that it fails on the unchanged code too. Check the unchanged code in a separate worktree at the base commit, or read the base branch's CI result.
 
@@ -44,10 +44,10 @@ Use these rules when you write, change, run or review tests. They aim at tests t
 Check only the lines a change adds, edits or deletes. Report an item when:
 - a test asserts private state, internal calls or an expected value computed by logic (rules 1, 2, 9);
 - a changed behaviour or a bug fix has no test (rules 4, 7);
-- a test is deleted, skipped or loosened, or an expected value changes, and the request does not change that behaviour (rules 15, 16);
+- a test is deleted, skipped, loosened or otherwise changed, and the request does not change that behaviour (rules 15, 16);
 - a test uses a fixed sleep, the real clock, unseeded randomness, the real network or shared state (rules 11, 12);
 - a mock replaces a dependency that is fast and deterministic (rule 8), or production code gains code used only by tests (rule 10).
 For each item give `file:line`, a short quote and the rule number. Collect the items in one list and use the report shape the review asks for.
 
 ## Sources
-Based on Kent Beck, "Test Desiderata" (https://testdesiderata.com/), and "Software Engineering at Google" (O'Reilly, 2020), chapters 11-13 and 23 (https://abseil.io/resources/swe-book). Also based on Martin Fowler, "Eradicating Non-Determinism in Tests" (https://martinfowler.com/articles/nonDeterminism.html) and "Mocks Aren't Stubs" (https://martinfowler.com/articles/mocksArentStubs.html). The wording is this plugin's own.
+Based on "Test Desiderata" by Kent Beck (https://testdesiderata.com/) and on "Software Engineering at Google" (O'Reilly, 2020), chapters 11-13 and 23 (https://abseil.io/resources/swe-book). Also based on Martin Fowler, "Eradicating Non-Determinism in Tests" (https://martinfowler.com/articles/nonDeterminism.html) and "Mocks Aren't Stubs" (https://martinfowler.com/articles/mocksArentStubs.html). The wording is this plugin's own.
