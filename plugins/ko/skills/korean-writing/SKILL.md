@@ -11,6 +11,7 @@ SessionStart hook carries the short form that chat replies need. It applies to e
 NIKL public-language guides (2014, 2019), Kakao Developers documentation guideline, Kakao
 Enterprise "테크니컬 라이팅 10계명", Microsoft Korean style guide, MOLEG 「알기 쉬운 법령
 정비기준」.
+If the repository's own instructions (AGENTS.md, CONTRIBUTING.md) set a different rule, follow the repository.
 
 ## Register
 - 합니다체 everywhere: chat, questions, issues, PR bodies, documents. No 해요체, no 한다체.

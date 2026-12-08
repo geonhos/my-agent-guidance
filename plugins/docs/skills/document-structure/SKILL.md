@@ -8,6 +8,7 @@ description: "Document structure guide: which document kind to write and its sec
 Use this before you create or restructure a document. It covers structure only: which kinds exist, their
 sections and order, frontmatter, size, where a document lives and its lifecycle. Sentence style and paragraph
 style belong to the language guides enabled for the repository. This guide does not restate them.
+If the repository's own instructions (AGENTS.md, CONTRIBUTING.md) set a different rule, follow the repository.
 
 Two public sources shape the decision record and the how-to: Michael Nygard, "Documenting Architecture
 Decisions", and the Diátaxis framework.

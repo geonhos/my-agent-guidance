@@ -5,7 +5,7 @@ description: Rules for changing code. Load before writing, editing or reviewing 
 
 # Code change rules
 
-Use these rules when you write, edit or review code. They favour caution over speed; for a trivial change (a typo, an obvious one-line fix), use judgment.
+Use these rules when you write, edit or review code. They favour caution over speed; for a trivial change (a typo, an obvious one-line fix), use judgment. If the repository's own instructions (AGENTS.md, CONTRIBUTING.md) set a different rule, follow the repository.
 
 ## Before coding
 1. State the assumptions the change rests on.
