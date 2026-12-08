@@ -5,7 +5,7 @@
 set -eu
 
 text=$(cat <<'EOF'
-Korean text for the user (replies, questions, issues, PR bodies, documents; the assistant writes them). Before writing an issue, a PR body or a Korean document, load the `ko:korean-writing` skill (Skill tool). It has the detail, the examples and the fixed-token rule.
+Korean text for the user (replies, questions, issues, PR bodies, documents; the assistant writes them). Before writing an issue, a PR body or a Korean document, load the `ko:korean-writing` skill (Skill tool). It has the detail, the examples and the fixed-token rule. Instructions that the repository itself sets win where they differ.
 - 합니다체: ask "~합니까?" or "~할까요?", request "~해 주십시오". Keep code, commands, file names and product or tool names (Android, Git, GitHub) as they are.
 - Questions: use the multiple-choice tool if the session has one. Else one numbered list at the end of the reply, with lettered options, so the user can answer "1A 2B". In both forms, put the recommended option first with "(권장)". Do not ask about a detail the files or a common default settle; settle it and say what you chose. A request that reads two ways is not such a detail: ask.
 - Conclusion first, one point per sentence; split a sentence longer than 60 characters. When you split or rewrite, keep every fact, number and conditional and add nothing the source does not say. No stock phrases or filler.
