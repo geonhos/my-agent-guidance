@@ -51,7 +51,7 @@ Skeleton. Sections marked optional can be left out.
 ## Uninstall          (optional)
 ## How it works / Workflow   (optional, short)
 ## Commands / Contents       (table)
-## Where things are   (links to reference, decisions, research)
+## Where things are   (optional, links to reference, decisions, research)
 ## Tests / Verification
 ```
 

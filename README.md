@@ -4,6 +4,24 @@ Claude Code plugin marketplace입니다. 작업별 guidance를 묶음마다 plug
 
 한국어 문서 작성처럼 작업에 따라 달라지는 규칙을 이 저장소에서 관리합니다.
 
+## 설치
+
+```text
+/plugin marketplace add geonhos/my-agent-guidance
+/plugin install ko@my-agent-guidance
+/plugin install en@my-agent-guidance
+/plugin install git@my-agent-guidance
+/plugin install docs@my-agent-guidance
+/plugin install coding@my-agent-guidance
+/plugin install testing@my-agent-guidance
+```
+
+manifest에 `version`이 없어서 설치한 plugin은 이 저장소의 commit을 따라갑니다.
+
+## 사용
+
+hook이 있는 plugin은 세션을 시작할 때 규칙의 짧은 형태를 세션 context에 넣습니다. 전체 규칙은 skill에 있습니다. 작업이 skill의 `description`에 맞으면 agent가 그 skill을 로드합니다.
+
 ## Plugin 목록
 
 | plugin | skill | 다루는 내용 | SessionStart hook |
@@ -18,18 +36,6 @@ Claude Code plugin marketplace입니다. 작업별 guidance를 묶음마다 plug
 `coding`의 출처는 Jiayuan Zhang이 Karpathy의 글에서 정리한 `CLAUDE.md`(https://github.com/multica-ai/andrej-karpathy-skills)입니다. `coding`의 규칙은 그 일부를 골라 고쳐 쓴 것입니다. MIT License 고지문은 `plugins/coding/NOTICE`에 있습니다.
 
 web, backend 묶음은 아직 없습니다.
-
-## 설치
-
-```text
-/plugin marketplace add geonhos/my-agent-guidance
-/plugin install ko@my-agent-guidance
-/plugin install en@my-agent-guidance
-/plugin install git@my-agent-guidance
-/plugin install docs@my-agent-guidance
-/plugin install coding@my-agent-guidance
-/plugin install testing@my-agent-guidance
-```
 
 ## Verification
 
