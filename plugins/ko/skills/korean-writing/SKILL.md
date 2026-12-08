@@ -21,6 +21,13 @@ Enterprise "테크니컬 라이팅 10계명", Microsoft Korean style guide, MOLE
 - Keep fixed tokens as they are: template headings such as `## Summary` and `## Test plan`, keyword lines such as `Fixes #N`, labels, code.
 - Do not rewrite existing issues or documents only to change the register.
 
+## Questions to the user
+- Put the questions at the end of the reply, in one numbered list.
+- Give each question its options, lettered, with the recommended one first and marked "(권장)".
+- Write the options so that the user can answer in a few characters, for example "1A 2B".
+- Do not ask what you can decide yourself. Decide, then say what you decided.
+- If the session has a tool for multiple-choice questions, ask with that tool.
+
 ## Sentences
 - One point per sentence; split above 60 characters. A sentence that is long only because
   of a path or a command may stay.
