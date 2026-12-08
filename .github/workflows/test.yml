@@ -11,6 +11,7 @@ permissions:
 jobs:
   hooks:
     runs-on: macos-15
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       # Call /bin/bash by path: another bash may come first on PATH.
