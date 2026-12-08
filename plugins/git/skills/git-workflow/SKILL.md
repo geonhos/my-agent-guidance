@@ -1,11 +1,11 @@
 ---
 name: git-workflow
-description: Git and GitHub workflow: issues, branch names, commit messages, pull requests and labels. Load before creating an issue, a branch, a commit or a pull request, before labelling or closing an issue, and before merging.
+description: Git and GitHub workflow: issues, branch names, commit messages, pull requests and labels. Load before creating an issue, a branch, a commit, a pull request or a comment, before labelling or closing an issue, and before merging.
 ---
 
 # Git and GitHub workflow
 
-Use this before you create an issue, a branch, a commit or a pull request.
+Use this before you create an issue, a branch, a commit, a pull request or a comment.
 Use it also before you label or close an issue, and before you merge.
 This is the full rule set. The plugin's SessionStart hook carries the short form.
 Sources: Conventional Commits 1.0.0, Chris Beams, "How to Write a Git Commit Message", and GitHub Docs, "Linking a pull request to an issue".
@@ -21,9 +21,9 @@ Sources: Conventional Commits 1.0.0, Chris Beams, "How to Write a Git Commit Mes
 - Fixed tokens are the headings `## Summary` and `## Test plan`, keyword lines such as `Fixes #N` and `Refs #N`, label names, and code.
 
 ## Secrets
-- Before you put a log or command output into an issue, a pull request, a comment or a commit message, replace the value of every key, token and password with `<redacted>`.
+- Redact a log or command output before you put it into an issue, a pull request, a comment or a commit message. Replace the value of every key, token and password with `<redacted>`.
 - Quote a secret by its name, never by its value: "`DATABASE_URL` is empty".
-- If a secret value is already published, tell the user at once. Editing the text does not undo it: the key must be revoked and issued again.
+- If a secret value is already published, tell the user at once. Editing the text does not undo it: the secret must be revoked and issued again.
 
 ## Issues
 - Every change someone asks for has an issue before the work starts. If an issue for it exists, link that one.
@@ -100,4 +100,4 @@ Report an item when the change has one of these:
 - A pull request body without `## Summary`, `## Test plan` or a `Fixes` or `Refs` line.
 - `Fixes` on a pull request that leaves part of the issue open.
 - A branch name that does not match `<type>/<issue#>-<slug>` with type `feat`, `fix` or `docs`.
-- A commit message, or a file the change adds, that holds the value of a key, token or password.
+- A commit message, or a line the change adds, that holds the value of a key, token or password.
