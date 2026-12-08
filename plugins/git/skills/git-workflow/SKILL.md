@@ -11,7 +11,7 @@ This is the full rule set. The plugin's SessionStart hook carries the short form
 Sources: Conventional Commits 1.0.0, Chris Beams, "How to Write a Git Commit Message", and GitHub Docs, "Linking a pull request to an issue".
 
 ## Precedence
-- If the repository's own instructions (AGENTS.md, CONTRIBUTING.md, a pull request template) set a different convention, follow the repository.
+- If the repository's own instructions (AGENTS.md, CONTRIBUTING.md, a pull request template) or your agent role's instructions set a different convention, follow those instructions.
 - This guide fills the gaps that the repository leaves open.
 
 ## Language of git artifacts
@@ -35,6 +35,7 @@ Sources: Conventional Commits 1.0.0, Chris Beams, "How to Write a Git Commit Mes
 - A `needs-user` body says what the person must do or decide, and the date or event it waits for.
 - Put a plan, and the answers to its questions, on the issue as the body or a comment. Do not put them in repository files.
 - File a follow-up issue at once, not at the end of the work. This covers flaky-test records, bugs outside the current change, reminders, review items that the current pull request does not fix, and items that wait for a person.
+- An agent that reports its results to another session does not create an issue. It writes the item in its report. Exception: it creates the issue when its role's instructions or the request say so.
 - A flaky-test record has `flake` in its title. A recurrence is a comment on that issue, not a new issue.
 - Ask a decision that blocks the work now. Do not file it as an issue.
 - Close a `follow-up` issue that has had no comment or pull request for 14 days as not planned, with a one-line reason. Never close one that carries `needs-user` this way.
