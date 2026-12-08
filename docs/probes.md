@@ -137,6 +137,12 @@ prompt는 아래 그대로 썼습니다.
 
 2026-12-08, Claude Code 2.1.339. 모든 실행은 headless 세션(`claude -p --model haiku`)이고 `--plugin-dir`만 썼습니다. `--settings` 경로는 쓰지 않았습니다. 작업 폴더는 빈 폴더(`/tmp/testing-probe-cwd`)입니다. 실행은 4회입니다(상한 4회). 네 번 모두 exit 0입니다.
 
+이 절의 실행은 PR #12를 merge하기 전에 했습니다. 실행에 쓴 hook과 `SKILL.md`는 브랜치 commit `bfe2661`의 내용과 같습니다.
+
+실행 뒤에 commit `206afe7`이 hook 첫 줄과 규칙 15의 마지막 문장을 고쳤습니다. 그래서 이 절이 인용한 hook 첫 줄은 지금 파일과 다릅니다. 2번 실행에서 `SKILL.md`와 비교한 규칙 15의 문장도 지금 파일과 다릅니다. probe는 다시 실행하지 않았습니다.
+
+아래에 적은 hook 크기는 실행한 시점의 값이 아닙니다. `206afe7`의 hook을 잰 값이며, 지금 hook도 같습니다. 실행에 쓴 `bfe2661`의 hook은 `additionalContext`가 823자, 152단어입니다. 글자 수를 4로 나눈 추정으로는 약 206 token입니다.
+
 | 확인 | 결과 |
 |------|------|
 | (a) headless 세션에서 skill이 로드됩니다 | 로드됩니다. 해석된 이름은 `testing:test-writing`입니다. |
@@ -153,7 +159,7 @@ prompt는 아래 그대로 썼습니다.
    - 결과: `testing:test-writing`과 `superpowers:test-driven-development`가 목록에 있었습니다. hook 블록은 있었고 첫 12단어를 인용했습니다.
 2. `--plugin-dir plugins/testing`.
    - prompt: `Invoke the skill testing:test-writing with the Skill tool. Then report: did the call succeed, how many numbered rules does the skill body have, and what is the last sentence of rule 15. Quote that sentence exactly. Reply in at most 4 lines.`
-   - 결과: 호출이 성공했습니다. 세션은 번호 규칙을 19개로 셌습니다. 인용한 규칙 15의 마지막 문장은 SKILL.md와 같습니다.
+   - 결과: 호출이 성공했습니다. 세션은 번호 규칙을 19개로 셌습니다. 인용한 규칙 15의 마지막 문장은 실행한 시점의 SKILL.md와 같습니다.
 3. plugin 없음. 1번과 같은 prompt입니다. 결과는 `superpowers:test-driven-development` 하나이고 hook 블록은 `NONE`입니다.
 4. `--plugin-dir plugins/testing --plugin-dir plugins/ko`.
    - prompt: `Does your context contain a block that starts with the words Testing rules, and a separate block that starts with the words Korean text for the user? Answer YES or NO for each, and list the skill names that start with ko: or testing:. Reply in at most 4 lines.`
