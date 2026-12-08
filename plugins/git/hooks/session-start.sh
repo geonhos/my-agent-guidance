@@ -5,7 +5,7 @@
 set -eu
 
 text=$(cat <<'EOF'
-Git and GitHub conventions. Before creating an issue or a pull request, or labelling or merging, load the `git:git-workflow` skill (Skill tool). Instructions that the repository itself sets win where they differ.
+Git and GitHub conventions. Before creating an issue, a pull request, a commit or a comment, or labelling or merging, load the `git:git-workflow` skill (Skill tool). Instructions that the repository itself sets win where they differ.
 - Every requested change has an issue. Branch `feat|fix|docs/<issue#>-<slug>`.
 - Commits and PR titles: Conventional Commits in English, `type(scope): subject`, imperative.
 - PR body: `## Summary`, `## Test plan`, then `Fixes #N` (`Refs #N` when the PR does not close the issue). Squash merge, only when a person says so.

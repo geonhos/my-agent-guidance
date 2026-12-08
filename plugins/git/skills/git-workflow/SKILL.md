@@ -21,7 +21,7 @@ Sources: Conventional Commits 1.0.0, Chris Beams, "How to Write a Git Commit Mes
 - Fixed tokens are the headings `## Summary` and `## Test plan`, keyword lines such as `Fixes #N` and `Refs #N`, label names, and code.
 
 ## Secrets
-- Redact a log or command output before you put it into an issue, a pull request, a comment or a commit message. Replace the value of every key, token and password with `<redacted>`.
+- Redact a log or command output before you put it into an issue, a pull request, a comment or a commit message. Replace the value of every secret (key, token, password) with `<redacted>`.
 - Quote a secret by its name, never by its value: "`DATABASE_URL` is empty".
 - If a secret value is already published, tell the user at once. Editing the text does not undo it: the secret must be revoked and issued again.
 
@@ -100,4 +100,4 @@ Report an item when the change has one of these:
 - A pull request body without `## Summary`, `## Test plan` or a `Fixes` or `Refs` line.
 - `Fixes` on a pull request that leaves part of the issue open.
 - A branch name that does not match `<type>/<issue#>-<slug>` with type `feat`, `fix` or `docs`.
-- A commit message, or a line the change adds, that holds the value of a key, token or password.
+- A commit message, or a line the change adds, that holds the value of a secret (key, token, password).
