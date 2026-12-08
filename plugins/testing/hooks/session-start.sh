@@ -5,11 +5,11 @@
 set -eu
 
 text=$(cat <<'EOF'
-Testing rules. Before writing or changing a test, or when a test fails or is flaky, load the `testing:test-writing` skill (Skill tool).
+Testing rules. Before writing, changing or reviewing a test, before choosing which tests to run, or when a test fails or is flaky, load the `testing:test-writing` skill (Skill tool).
 - Test the requested behaviour through the public interface. Write one test per behaviour and per observable boundary or error case, not one per method or branch.
 - Run the test of a bug fix before the fix; check that it fails because of the bug.
 - When a test fails, fix the code. Never delete, skip or weaken a test to make it pass; change it only when the request changes the behaviour it asserts.
-- A test that passes on a rerun is flaky: record it; do not rerun until green.
+- A test that fails and then passes on a rerun with no change is flaky: record it; do not rerun until green.
 - In the edit loop, run the tests for the changed code. Before finishing, run the full suite or the repository check command once.
 EOF
 )

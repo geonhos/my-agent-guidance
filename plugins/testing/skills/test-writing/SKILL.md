@@ -13,7 +13,7 @@ Use these rules when you write, change, run or review tests. They aim at tests t
 3. Name each test after the behaviour it checks. Keep each test readable on its own. Setup that the assertion depends on stays in the test; only other setup goes into a helper.
 
 ## Which tests to write
-4. Write one test for each behaviour the change adds or changes. Add one for each boundary or error case that the request names or a caller can observe. Put input variants of one behaviour in one table-driven test.
+4. Write one test for each behaviour the change adds or changes. Add one for each boundary or error case that the request names or a caller can observe. Put input variants of one behaviour in one table-driven test unless the surrounding tests use another style.
 5. Do not write a test per method or per branch, and do not aim at a coverage number. Leave out tests of trivial accessors, of library or framework behaviour, of generated code, and of private helpers that the public tests already exercise.
 6. Write the smallest test that can fail on the problem: one process, no network, no disk, no sleep. Add an integration or end-to-end test only when no smaller test can fail on the behaviour. That is the case when it lives in the connection between parts: configuration, a query, serialization, a wire format.
 7. A bug fix includes a test that fails on the bug. Run it before the fix and check that it fails for the bug's reason, not for a typo or a missing import. Each new test for new behaviour must fail once: before the code exists, or against a deliberately wrong expected value.
@@ -32,7 +32,7 @@ Use these rules when you write, change, run or review tests. They aim at tests t
 14. Before you report the work as done, run the full suite once. If the repository defines a check command for a change (CI configuration, contributing guide), run that instead. If the repository marks part of the suite as slow or CI-only, you may skip that part; say in the report which part you skipped. Report the command and its result.
 
 ## When a test fails
-15. Treat a failing test as a finding about the code, and fix the code. Change the test only when the request changes the behaviour it asserts. The other exception: you can show that the test asserts something the contract does not promise. Say which case applies, and why, in your report.
+15. Treat a failing test as a finding about the code, and fix the code. Change the test only when the request changes the behaviour it asserts; say so in your report. If you believe the test is wrong for another reason, do not change it. Stop and report the test, the failure output, why you think it is wrong, and any written source it contradicts (a specification or a repository document).
 16. Never delete, skip or weaken a test to make it pass. Weakening includes a looser assertion, a wider tolerance, a caught exception, and code that special-cases the test's input. If you cannot make the test pass, stop and report the failure with its output.
 17. A failure in a test your change does not touch is still a failure. Before you call it unrelated, show that the test does not reach the code you changed, or that it fails on the unchanged code too. Check the unchanged code in a separate worktree at the base commit, or read the base branch's CI result.
 
@@ -50,4 +50,4 @@ Check only the lines a change adds, edits or deletes. Report an item when:
 For each item give `file:line`, a short quote and the rule number. Collect the items in one list and use the report shape the review asks for.
 
 ## Sources
-Based on Kent Beck, "Test Desiderata" (https://testdesiderata.com/); "Software Engineering at Google" (O'Reilly, 2020), chapters 11-13 and 23 (https://abseil.io/resources/swe-book); Martin Fowler, "Eradicating Non-Determinism in Tests" (https://martinfowler.com/articles/nonDeterminism.html) and "Mocks Aren't Stubs" (https://martinfowler.com/articles/mocksArentStubs.html). The wording is this plugin's own.
+Based on Kent Beck, "Test Desiderata" (https://testdesiderata.com/), and "Software Engineering at Google" (O'Reilly, 2020), chapters 11-13 and 23 (https://abseil.io/resources/swe-book). Also based on Martin Fowler, "Eradicating Non-Determinism in Tests" (https://martinfowler.com/articles/nonDeterminism.html) and "Mocks Aren't Stubs" (https://martinfowler.com/articles/mocksArentStubs.html). The wording is this plugin's own.

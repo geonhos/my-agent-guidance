@@ -44,8 +44,8 @@ Claude Code plugin marketplace입니다. 작업별 guidance를 묶음마다 plug
 `testing`의 구성은 다음과 같습니다.
 
 - `test-writing` skill은 전체 규칙입니다. 다음 경우에 불러옵니다. 테스트를 추가하거나 고치거나 검토하기 전입니다. 실행할 테스트를 고르기 전입니다. 테스트가 실패하거나 불안정할 때입니다. 끝에 diff에서 확인하는 검토 기준이 있습니다.
-- SessionStart hook: 규칙의 짧은 형태를 `additionalContext`로 넣습니다. startup, resume, clear, compact에서 실행하며 약 190 token입니다.
-- 출처: Kent Beck의 "Test Desiderata", "Software Engineering at Google", Martin Fowler의 글 두 편입니다. 문장은 이 plugin에서 새로 썼습니다. 링크는 `test-writing` skill의 `## Sources`에 있습니다.
+- SessionStart hook: 규칙의 짧은 형태를 `additionalContext`로 넣습니다. startup, resume, clear, compact에서 실행하며 약 210 token입니다.
+- 출처는 세 가지입니다. 첫째는 Kent Beck의 "Test Desiderata"입니다. 둘째는 "Software Engineering at Google"입니다. 셋째는 Martin Fowler의 글 두 편입니다. 문장은 이 plugin에서 새로 썼습니다. 링크는 `test-writing` skill의 `## Sources`에 있습니다.
 
 web, backend 묶음은 아직 없습니다.
 
