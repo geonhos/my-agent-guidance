@@ -22,11 +22,11 @@ Enterprise "테크니컬 라이팅 10계명", Microsoft Korean style guide, MOLE
 - Do not rewrite existing issues or documents only to change the register.
 
 ## Questions to the user
-- Put the questions at the end of the reply, in one numbered list.
-- Give each question its options, lettered, with the recommended one first and marked "(권장)".
-- Write the options so that the user can answer in a few characters, for example "1A 2B".
-- Do not ask about a detail you can settle from the files or a common default. Settle it, then say what you chose. A request that reads two ways is not such a detail: ask.
-- If the session has a tool for multiple-choice questions, ask with that tool instead of the list. Keep the recommended option first, marked "(권장)".
+- Ask with the multiple-choice tool of the session when it has one. Without such a tool, put the questions at the end of the reply, in one numbered list.
+- In both forms, give each question its options, with the recommended one first and marked "(권장)".
+- In the list, letter the options so that the user can answer in a few characters, for example "1A 2B".
+- Do not ask about a detail you can settle from the files or a common default. Settle it, then say what you chose.
+- A request that reads two ways is not such a detail: ask.
 
 ## Sentences
 - One point per sentence; split above 60 characters. A sentence that is long only because
@@ -79,7 +79,7 @@ Do not write "~에 대한", "~에 의해", "~을 통해", "~을 진행/수행하
 ## Structure
 - First sentence of a paragraph is its conclusion. One topic per paragraph, at most five
   sentences.
-- Numbered list for steps and for questions to the user, bullets for unordered items, a table
+- Numbered list for steps and for questions asked without a tool, bullets for unordered items, a table
   when items share three or more attributes.
 
 ## Checklist
