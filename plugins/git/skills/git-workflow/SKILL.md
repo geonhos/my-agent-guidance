@@ -11,8 +11,8 @@ This is the full rule set. The plugin's SessionStart hook carries the short form
 Sources: Conventional Commits 1.0.0, Chris Beams, "How to Write a Git Commit Message", and GitHub Docs, "Linking a pull request to an issue".
 
 ## Precedence
-- If the repository's own instructions (AGENTS.md, CONTRIBUTING.md, a pull request template) set a different convention, follow the repository.
-- This guide fills the gaps that the repository leaves open.
+- If the repository's own instructions (AGENTS.md, CONTRIBUTING.md, a pull request template) or your agent role's instructions set a different convention, follow those instructions.
+- This guide fills the gaps that the repository and your agent role leave open.
 
 ## Language of git artifacts
 - Commit messages, branch names and pull request titles are English.
@@ -27,6 +27,7 @@ Sources: Conventional Commits 1.0.0, Chris Beams, "How to Write a Git Commit Mes
 
 ## Issues
 - Every change someone asks for has an issue before the work starts. If an issue for it exists, link that one.
+- An agent that reports its results to another session does not create an issue. It writes the item that needs one in its report. It creates the issue when its role's instructions or the request say so.
 - Decide the kind when you create the issue. A task that someone asked for has no kind label. An item you find while working gets `follow-up`.
 - Do not add kind labels such as `bug` or `enhancement` to a task.
 - Title: one sentence that states the goal or the problem, in the issue's language, with no type prefix.

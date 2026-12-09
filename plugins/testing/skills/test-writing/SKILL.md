@@ -5,7 +5,7 @@ description: Rules for writing, changing and running tests. Load before adding, 
 
 # Test rules
 
-Use these rules when you write, change, run or review tests. They aim at tests that catch every regression in the requested behaviour, with as few tests and as little run time as that takes. Where quality and speed conflict, each rule says which one wins. If the repository's own instructions set a different test convention, follow the repository.
+Use these rules when you write, change, run or review tests. They aim at tests that catch every regression in the requested behaviour, with as few tests and as little run time as that takes. Where quality and speed conflict, each rule says which one wins. If the repository's own instructions or your agent role's instructions set a different test convention, follow those instructions.
 
 ## What a test asserts
 1. Assert the behaviour that the request or the public contract defines: return values, errors, and state a caller can observe. Call the code through its public interface, the way its callers do. Do not assert private state, internal calls or a copy of the implementation's logic. Exception: rule 9.

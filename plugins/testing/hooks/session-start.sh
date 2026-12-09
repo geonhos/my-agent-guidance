@@ -5,7 +5,7 @@
 set -eu
 
 text=$(cat <<'EOF'
-Testing rules. Load the `testing:test-writing` skill (Skill tool) before writing, changing or reviewing a test. Load it also before choosing which tests to run, and when a test fails or is flaky. Instructions that the repository itself sets win where they differ.
+Testing rules. Load the `testing:test-writing` skill (Skill tool) before writing, changing or reviewing a test. Load it also before choosing which tests to run, and when a test fails or is flaky. Repository or agent-role instructions win where they differ.
 - Test the requested behaviour through the public interface. Write one test per behaviour and per observable boundary or error case, not one per method or branch.
 - Run the test of a bug fix before the fix; check that it fails because of the bug.
 - When a test fails, fix the code. Never delete, skip or weaken a test to make it pass; change it only when the request changes the behaviour it asserts.

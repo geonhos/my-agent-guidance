@@ -10,7 +10,7 @@ Use it also when you review English text.
 This is the full rule set. The plugin's SessionStart hook carries the short form that applies to every session.
 Commit and PR-title format is outside this guide.
 Sources: ASD-STE100, Google developer documentation style guide, Microsoft Writing Style Guide, plainlanguage.gov, Anthropic prompt engineering docs ("Be clear and direct").
-If the repository's own instructions (AGENTS.md, CONTRIBUTING.md) set a different rule, follow the repository.
+If the repository's own instructions (AGENTS.md, CONTRIBUTING.md) or your agent role's instructions set a different rule, follow those instructions.
 
 ## Where English is used
 - Machine-facing text is English: code, code comments, commit messages, PR titles, agent prompts, task briefs, reports and wiki pages.
