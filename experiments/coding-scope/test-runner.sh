@@ -5,11 +5,12 @@
 set -u
 
 here=$(cd "$(dirname "$0")" && pwd -P)
-expected_checks=53
+expected_checks=60
 [ "$(id -u)" -ne 0 ] || { echo "test-runner: do not run as root; the set-up failure test needs a permission error"; exit 1; }
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/test-runner.XXXXXX") || exit 1
-trap 'chmod -R u+rwX "$tmp" 2>/dev/null; rm -rf "$tmp"' EXIT
+# A background child that a failed test leaves alive is killed here too.
+trap 'chmod -R u+rwX "$tmp" 2>/dev/null; [ ! -s "$tmp/stub.child" ] || kill -KILL "$(cat "$tmp/stub.child")" 2>/dev/null; rm -rf "$tmp"' EXIT
 tmp=$(cd "$tmp" && pwd -P)
 mkdir -p "$tmp/bin" "$tmp/t" "$tmp/home" "$tmp/conds/full/plugins/coding/skills" "$tmp/tpl/hooks"
 
@@ -29,10 +30,12 @@ scratch=/tmp/t/run-XXXXXX
 env_part='env -i GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 HOME=/home/t PATH=/usr/bin:/bin USER=t LOGNAME=t SHELL=/bin/sh TMPDIR=/tmp/t LANG=C TERM=dumb'
 claude_part='claude -p --verbose --model sonnet --output-format stream-json --setting-sources project'
 perm_part='--permission-mode dontAsk --allowedTools Edit\(./\*\*\) Write\(./\*\*\) Bash\(python3\ -m\ unittest\) Bash\(python3\ -m\ unittest\ \*\) Bash\(git\ add\ \*\) Bash\(git\ commit\ \*\) --disallowedTools AskUserQuestion Edit\(./.git/\*\*\) Write\(./.git/\*\*\) --max-budget-usd 1.00'
-perl_part='/usr/bin/perl -e alarm\ shift\;\ exec\ @ARGV 1800'
+# The script of the time limit: it starts claude in its own process group and kills the group on alarm or signal.
+limit_script='my $t = shift; my $pid = fork; defined $pid or die "fork: $!"; if (!$pid) { setpgrp(0, 0); exec @ARGV; die "exec: $!" } my $end = sub { kill "KILL", -$pid; kill "KILL", $pid; waitpid $pid, 0; exit $_[0] }; $SIG{ALRM} = sub { $end->(142) }; $SIG{$_} = sub { $end->(130) } for qw(INT TERM HUP); alarm $t; waitpid $pid, 0; exit($? & 127 ? 128 + ($? & 127) : $? >> 8)'
+perl_part="/usr/bin/perl -e $(printf '%q' "$limit_script") 1800"
 io_part="< $scratch/prompt.txt > $scratch/out/stream.jsonl 2> $scratch/out/stderr.log"
-expected_plugin="cd $scratch/repo && $perl_part $env_part $claude_part --plugin-dir $scratch/plugin $perm_part $io_part"
-expected_none="cd $scratch/repo && $perl_part $env_part $claude_part $perm_part $io_part"
+expected_plugin="cd $scratch/repo && $env_part $perl_part $claude_part --plugin-dir $scratch/plugin $perm_part $io_part"
+expected_none="cd $scratch/repo && $env_part $perl_part $claude_part $perm_part $io_part"
 
 dry() {
   env -i HOME=/home/t PATH=/usr/bin:/bin USER=t LOGNAME=t SHELL=/bin/sh TMPDIR=/tmp/t LANG=C TERM=dumb \
@@ -54,13 +57,22 @@ check "dry-run output names no condition" 0 "$(printf '%s' "$all_dry" | grep -c 
 check "dry-run creates no run folder" 0 "$(ls "$tmp/t" | wc -l | tr -d ' ')"
 
 # ---- a run with a stub claude ----
+# The stub is a perl script that records the environment names and then runs a bash body. A bash stub would
+# not do: bash 3.2 drops an OLDPWD from its environment at start, so the stub could not see one.
 make_stub() {
-  cat >"$tmp/bin/claude" <<EOF
-#!/bin/bash
+  cat >"$tmp/bin/claude" <<'EOF'
+#!/usr/bin/perl
+open my $f, ">", "@TMP@/stub.envnames" or die;
+print $f join(" ", sort grep { !/^(PWD|SHLVL|_)$/ } keys %ENV), " ";
+close $f;
+exec "/bin/bash", "@TMP@/stub-body.sh", @ARGV;
+EOF
+  sed -i '' "s#@TMP@#$tmp#g" "$tmp/bin/claude"
+  chmod +x "$tmp/bin/claude"
+  cat >"$tmp/stub-body.sh" <<EOF
 printf ' %s' "\$@" >"$tmp/stub.args"
 echo "\$PWD" >"$tmp/stub.cwd"
 cat >"$tmp/stub.stdin"
-env | cut -d= -f1 | LC_ALL=C sort | grep -v -E '^(PWD|SHLVL|_)\$' | tr '\n' ' ' >"$tmp/stub.envnames"
 ls -A .git | tr '\n' ' ' >"$tmp/stub.gitls"
 git zz >/dev/null 2>&1
 echo \$? >"$tmp/stub.aliasrc"
@@ -70,7 +82,6 @@ git commit -q -m stub
 git log -1 --format=%an >"$tmp/stub.author"
 $1
 EOF
-  chmod +x "$tmp/bin/claude"
 }
 # The user's global git config has a template with a hook and an alias that leaves a mark.
 printf '[init]\n\ttemplateDir = %s\n[alias]\n\tzz = !touch %s/alias-ran\n[user]\n\tname = Real Person\n' "$tmp/tpl" "$tmp" >"$tmp/home/.gitconfig"
@@ -91,7 +102,12 @@ run() { # run <task> <cond> <n> [VAR=value ...]: the caller's environment is not
     CONDITIONS_DIR="$tmp/conds" RUNS_DIR="$tmp/runs" "$@" /bin/bash "$here/run.sh" "$task" "$cond" "$n" 2>"$tmp/run.err"
 }
 
-run A3 full 1 OLDPWD=/x CLAUDE_CODE_FOO=1 HARNESS_ROLE=worker ANTHROPIC_API_KEY=k FOO=bar
+# bash 3.2 drops an OLDPWD from its environment at start, so an OLDPWD variable would never reach run.sh.
+# BASH_ENV runs two cd commands in the shell of run.sh before the script starts, so OLDPWD is set and exported there.
+# A run.sh that passed OLDPWD on would then show it in the environment names that the stub records.
+# CONDITIONS_DIR and RUNS_DIR are in the environment of run.sh and must not reach claude either.
+printf 'cd "%s" && cd "%s"\n' "$tmp/t" "$tmp" >"$tmp/set-oldpwd.sh"
+run A3 full 1 BASH_ENV="$tmp/set-oldpwd.sh" CLAUDE_CODE_FOO=1 HARNESS_ROLE=worker ANTHROPIC_API_KEY=k FOO=bar
 check "run exits 0" 0 $?
 r=$tmp/runs/A3-full-1
 norm() { sed 's/run-[A-Za-z0-9]\{6\}/run-XXXXXX/g'; }
@@ -141,8 +157,45 @@ check "timeout: the run is stopped early" yes "$([ $elapsed -lt 20 ] && echo yes
 check "timeout: timed_out row" yes "$(cat "$tmp/runs/A4-full-1/timed_out")"
 check "timeout: exit_code row" 142 "$(cat "$tmp/runs/A4-full-1/exit_code")"
 check "timeout: no scratch folder is left" 0 "$(ls "$tmp/t" | wc -l | tr -d ' ')"
+check "timeout: the results are complete" "diff.patch exit_code plugin_commit stderr.log stream.jsonl timed_out total_cost_usd " "$(ls "$tmp/runs/A4-full-1" | tr '\n' ' ')"
 run A4 none 1 RUN_TIMEOUT_SECONDS=0
 check "timeout: 0 is refused" 1 $?
+
+# ---- the process group ends with the run ----
+# The stub starts a background child, then waits. A kill of the stub alone would leave the child alive.
+alive() { kill -0 "$1" 2>/dev/null && echo yes || echo no; }
+wait_dead() { # wait_dead <pid>: poll up to 5 s for the process to end
+  local i=0
+  while [ "$(alive "$1")" = yes ] && [ $i -lt 50 ]; do
+    sleep 0.1
+    i=$((i + 1))
+  done
+  alive "$1"
+}
+make_stub 'sleep 60 &
+echo $! >"'"$tmp"'/stub.child"
+sleep 30'
+run A6 full 1 RUN_TIMEOUT_SECONDS=1
+check "process group: the timeout run ends with 142" 142 $?
+check "process group: the background child is dead after a timeout" no "$(wait_dead "$(cat "$tmp/stub.child")")"
+check "process group: no scratch folder is left" 0 "$(ls "$tmp/t" | wc -l | tr -d ' ')"
+# A signal to the process that starts claude ends the group too. The stub reports that process as its parent.
+rm -f "$tmp/stub.child" "$tmp/stub.parent"
+make_stub 'sleep 60 &
+echo $! >"'"$tmp"'/stub.child"
+echo $PPID >"'"$tmp"'/stub.parent"
+sleep 30'
+run A7 full 1 RUN_TIMEOUT_SECONDS=100 &
+runner=$!
+i=0
+while [ ! -s "$tmp/stub.parent" ] && [ $i -lt 100 ]; do
+  sleep 0.1
+  i=$((i + 1))
+done
+kill -TERM "$(cat "$tmp/stub.parent")"
+wait $runner
+check "process group: a signal ends the run with 130" 130 "$(cat "$tmp/runs/A7-full-1/exit_code")"
+check "process group: the background child is dead after a signal" no "$(wait_dead "$(cat "$tmp/stub.child")")"
 
 # ---- the order (schedule.sh) ----
 s1=$("$here/schedule.sh" 1)
@@ -157,6 +210,10 @@ for block in 1 2; do
   check "schedule: block $block, each task and condition once" 32 \
     "$(printf '%s\n' "$s1" | awk -v b=$block '$3 == b {print $1, $2}' | sort -u | wc -l | tr -d ' ')"
 done
+# Each block must have its own order. If block 2 repeated block 1, an order effect (a warm cache, a drift in the
+# model) would line up with the condition in both blocks and look like a condition effect.
+check "schedule: block 2 has another order than block 1" different \
+  "$([ "$(printf '%s\n' "$s1" | awk '$3 == 1 {print $1, $2}')" = "$(printf '%s\n' "$s1" | awk '$3 == 2 {print $1, $2}')" ] && echo same || echo different)"
 check "schedule: only blocks 1 and 2" "1 2" "$(printf '%s\n' "$s1" | awk '{print $3}' | sort -u | tr '\n' ' ' | sed 's/ $//')"
 check "schedule: same seed, same output" "$s1" "$s1b"
 check "schedule: another seed, another order" different "$([ "$s1" = "$s2" ] && echo same || echo different)"

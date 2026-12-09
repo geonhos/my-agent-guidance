@@ -38,8 +38,9 @@ runs, root = (os.path.realpath(p) for p in sys.argv[1:])
 sys.exit(runs == root or runs.startswith(root + os.sep))' "$runs" "$root" || die "RUNS_DIR is inside the repository: $runs"
 
 # The one permission setting. `claude -p` has no one to ask, so dontAsk denies every call that no rule allows.
-# Edit and Write are limited to the work folder (the cwd) and never reach its .git, where a hook or a config
-# line could run code at the next git command. Tests and the agent's own commits are exact rules.
+# Edit and Write are limited to the work folder (the cwd).
+# They never reach its .git, where a hook or a config line could run code at the next git command.
+# Tests and the agent's own commits are exact rules.
 # Read-only git (status, diff, log, show) needs no rule. Not allowed: git -c, git config, python3 -c.
 perm=(--permission-mode dontAsk
   --allowedTools 'Edit(./**)' 'Write(./**)'
@@ -66,18 +67,25 @@ else
   # <scratch>/prompt.txt the stdin and <scratch>/out the stdout and stderr. The condition and the results
   # path appear nowhere in the folder, in an argument or in a redirection of the claude process.
   scratch=$(mktemp -d "$tmpbase/run-XXXXXX")
-  trap 'rm -rf "$scratch"' EXIT
+  partial=
+  trap 'rm -rf "$scratch"; [ -z "$partial" ] || rm -rf "${results:?}"' EXIT
   trap 'exit 1' HUP INT TERM
 fi
 work=$scratch/repo
 
-# alarm survives exec, so perl ends the claude process (exit 142) when the time is up. macOS has no timeout command.
+# macOS has no timeout command. perl starts claude in a process group of its own and, when the time is up,
+# kills the whole group, so no child of claude outlives the run, and exits 142. A signal to perl does the same (130).
+# perl runs under env -i as well, so the process that starts claude holds no CONDITIONS_DIR or RUNS_DIR.
+limit='my $t = shift; my $pid = fork; defined $pid or die "fork: $!";'
+limit+=' if (!$pid) { setpgrp(0, 0); exec @ARGV; die "exec: $!" }'
+limit+=' my $end = sub { kill "KILL", -$pid; kill "KILL", $pid; waitpid $pid, 0; exit $_[0] };'
+limit+=' $SIG{ALRM} = sub { $end->(142) }; $SIG{$_} = sub { $end->(130) } for qw(INT TERM HUP);'
+limit+=' alarm $t; waitpid $pid, 0; exit($? & 127 ? 128 + ($? & 127) : $? >> 8)'
 env_args=("${git_env[@]}")
 for name in "${agent_env[@]}"; do
   [ -z "${!name+x}" ] || env_args+=("$name=${!name}")
 done
-cmd=(/usr/bin/perl -e 'alarm shift; exec @ARGV' "$timeout"
-  env -i "${env_args[@]}"
+cmd=(env -i "${env_args[@]}" /usr/bin/perl -e "$limit" "$timeout"
   claude -p --verbose --model sonnet --output-format stream-json --setting-sources project)
 [ "$cond" = none ] || cmd+=(--plugin-dir "$scratch/plugin")
 cmd+=("${perm[@]}" --max-budget-usd 1.00)
@@ -111,19 +119,12 @@ status=0
 timed_out=no
 [ "$status" -ne 142 ] || timed_out=yes
 
-# Results are written only now, so a failed set-up leaves nothing that blocks the rerun.
-# mkdir without -p fails on an existing folder, so a finished run is never overwritten.
-mkdir -p "$runs"
-mkdir "$results"
-mv "$scratch/out/stream.jsonl" "$scratch/out/stderr.log" "$results/"
-cp "$conditions/commit" "$results/plugin_commit"
-echo "$status" >"$results/exit_code"
-echo "$timed_out" >"$results/timed_out"
-
-# Against the first commit, so that commits the run made are in the diff too.
+# The diff and the cost are made first, in the scratch folder. A failure here leaves no results folder,
+# so the rerun is not blocked. The results folder is made last; the trap removes it if the move fails.
 repo_git add -A
-repo_git diff --cached --binary --no-ext-diff --no-color --src-prefix=a/ --dst-prefix=b/ "$base" >"$results/diff.patch"
-python3 - "$results/stream.jsonl" >"$results/total_cost_usd" <<'EOF'
+# Against the first commit, so that commits the run made are in the diff too.
+repo_git diff --cached --binary --no-ext-diff --no-color --src-prefix=a/ --dst-prefix=b/ "$base" >"$scratch/out/diff.patch"
+python3 - "$scratch/out/stream.jsonl" >"$scratch/out/total_cost_usd" <<'EOF'
 import json
 import sys
 
@@ -138,5 +139,15 @@ with open(sys.argv[1], encoding="utf-8", errors="replace") as handle:
             cost = event.get("total_cost_usd", "")
 print(cost)
 EOF
+cp "$conditions/commit" "$scratch/out/plugin_commit"
+echo "$status" >"$scratch/out/exit_code"
+echo "$timed_out" >"$scratch/out/timed_out"
+
+# mkdir without -p fails on an existing folder, so a finished run is never overwritten.
+mkdir -p "$runs"
+mkdir "$results"
+partial=1
+mv "$scratch"/out/* "$results/"
+partial=
 # The trap removes the scratch folder, so a later run cannot find this run's solution.
 exit "$status"
