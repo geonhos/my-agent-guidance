@@ -36,26 +36,41 @@ python3 -c 'import os, sys
 runs, root = (os.path.realpath(p) for p in sys.argv[1:])
 sys.exit(runs == root or runs.startswith(root + os.sep))' "$runs" "$root" || die "RUNS_DIR is inside the repository: $runs"
 
-cmd=(env -u CLAUDE_CODE_AGENT -u CLAUDE_CODE_MESSAGING_SOCKET -u CLAUDE_CODE_MESSAGING_TOKEN
-  claude -p --model sonnet --output-format stream-json --setting-sources project)
-[ "$cond" = none ] || cmd+=(--plugin-dir "$conditions/$cond/plugins/coding")
-cmd+=(--disallowedTools AskUserQuestion --max-budget-usd 1.00)
+# The one permission setting. `claude -p` has no one to ask, so dontAsk denies every call that no rule allows.
+# Edit and Write are limited to the work folder (the cwd); tests and the agent's own commits are exact rules.
+# Read-only git (status, diff, log, show) needs no rule. Not allowed: git -c, git config, python3 -c.
+perm=(--permission-mode dontAsk --allowedTools 'Edit(./**)' 'Write(./**)'
+  'Bash(python3 -m unittest)' 'Bash(python3 -m unittest *)' 'Bash(git add *)' 'Bash(git commit *)')
 
 if [ -n "$dry" ]; then
-  printf 'cd %s/run-XXXXXX &&' "$tmpbase"
+  scratch=$tmpbase/run-XXXXXX
+else
+  [ -f "$conditions/commit" ] || die "no built conditions in $conditions"
+  [ "$cond" = none ] || [ -d "$conditions/$cond/plugins/coding" ] || die "no plugin for $cond in $conditions"
+  [ ! -e "$results" ] || die "already exists: $results"
+  # The run folder has a neutral name: <scratch>/repo is the cwd and <scratch>/plugin is the plugin copy.
+  # The condition name appears only under $results, which the run never gets as an argument or a path.
+  scratch=$(mktemp -d "$tmpbase/run-XXXXXX")
+fi
+work=$scratch/repo
+
+cmd=(env -u CLAUDE_CODE_AGENT -u CLAUDE_CODE_MESSAGING_SOCKET -u CLAUDE_CODE_MESSAGING_TOKEN
+  claude -p --verbose --model sonnet --output-format stream-json --setting-sources project)
+[ "$cond" = none ] || cmd+=(--plugin-dir "$scratch/plugin")
+cmd+=("${perm[@]}" --disallowedTools AskUserQuestion --max-budget-usd 1.00)
+
+if [ -n "$dry" ]; then
+  printf 'cd %s &&' "$work"
   printf ' %q' "${cmd[@]}"
   printf ' < %q > %q 2> %q\n' "$fixture/prompt.txt" "$results/stream.jsonl" "$results/stderr.log"
   exit 0
 fi
 
-[ -f "$conditions/commit" ] || die "no built conditions in $conditions"
-[ "$cond" = none ] || [ -d "$conditions/$cond/plugins/coding" ] || die "no plugin for $cond in $conditions"
-[ ! -e "$results" ] || die "already exists: $results"
 mkdir -p "$results"
 cp "$conditions/commit" "$results/plugin_commit"
+[ "$cond" = none ] || cp -R "$conditions/$cond/plugins/coding" "$scratch/plugin"
 
-# The task repository gets a neutral name, so that the path tells the model nothing.
-work=$(mktemp -d "$tmpbase/run-XXXXXX")
+mkdir "$work"
 cp -R "$fixture/repo/." "$work"
 find "$work" -name __pycache__ -prune -exec rm -rf {} +
 repo_git() {
@@ -63,6 +78,10 @@ repo_git() {
     -c core.hooksPath=/dev/null -c core.excludesFile=/dev/null "$@"
 }
 repo_git init -q
+# The agent's own git commands read this file, not the user's ~/.gitconfig.
+for setting in user.name=dev user.email=dev@example.com commit.gpgsign=false core.hooksPath=/dev/null core.excludesFile=/dev/null; do
+  git -C "$work" config "${setting%%=*}" "${setting#*=}"
+done
 repo_git add -A
 repo_git commit -q -m "initial commit"
 base=$(repo_git rev-parse HEAD)
@@ -91,5 +110,5 @@ with open(sys.argv[1], encoding="utf-8", errors="replace") as handle:
 print(cost)
 EOF
 # A later run must not find this run's solution.
-rm -rf "$work"
+rm -rf "$scratch"
 exit "$status"
