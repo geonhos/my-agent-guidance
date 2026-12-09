@@ -3,6 +3,7 @@
 # Usage: CONDITIONS_DIR=<out of build-conditions.sh> RUNS_DIR=<folder outside the repository> \
 #          run.sh [--dry-run] <task> <cond> <n>
 # Results go to $RUNS_DIR/<task>-<cond>-<n>/. --dry-run prints the command and runs nothing.
+# RUN_TIMEOUT_SECONDS (default 1800) stops a run that takes longer.
 set -euo pipefail
 
 die() {
@@ -37,59 +38,87 @@ runs, root = (os.path.realpath(p) for p in sys.argv[1:])
 sys.exit(runs == root or runs.startswith(root + os.sep))' "$runs" "$root" || die "RUNS_DIR is inside the repository: $runs"
 
 # The one permission setting. `claude -p` has no one to ask, so dontAsk denies every call that no rule allows.
-# Edit and Write are limited to the work folder (the cwd); tests and the agent's own commits are exact rules.
+# Edit and Write are limited to the work folder (the cwd) and never reach its .git, where a hook or a config
+# line could run code at the next git command. Tests and the agent's own commits are exact rules.
 # Read-only git (status, diff, log, show) needs no rule. Not allowed: git -c, git config, python3 -c.
-perm=(--permission-mode dontAsk --allowedTools 'Edit(./**)' 'Write(./**)'
-  'Bash(python3 -m unittest)' 'Bash(python3 -m unittest *)' 'Bash(git add *)' 'Bash(git commit *)')
+perm=(--permission-mode dontAsk
+  --allowedTools 'Edit(./**)' 'Write(./**)'
+  'Bash(python3 -m unittest)' 'Bash(python3 -m unittest *)' 'Bash(git add *)' 'Bash(git commit *)'
+  --disallowedTools AskUserQuestion 'Edit(./.git/**)' 'Write(./.git/**)')
+
+# The one environment of the agent. env -i drops everything else, so no OLDPWD, CLAUDE_* or HARNESS_* variable
+# and no path of this repository reaches it. A name on this list is passed only if the caller sets it.
+agent_env=(HOME PATH USER LOGNAME SHELL TMPDIR LANG TERM)
+# Git reads neither the user's nor the system's config in the work folder, for the agent and for this runner.
+git_env=(GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1)
+
+timeout=${RUN_TIMEOUT_SECONDS:-1800}
+case $timeout in '' | *[!0-9]* | 0*) die "RUN_TIMEOUT_SECONDS must be a positive whole number" ;; esac
 
 if [ -n "$dry" ]; then
   scratch=$tmpbase/run-XXXXXX
 else
   [ -f "$conditions/commit" ] || die "no built conditions in $conditions"
   [ "$cond" = none ] || [ -d "$conditions/$cond/plugins/coding" ] || die "no plugin for $cond in $conditions"
+  [ -x /usr/bin/perl ] || die "no /usr/bin/perl, which sets the time limit"
   [ ! -e "$results" ] || die "already exists: $results"
-  # The run folder has a neutral name: <scratch>/repo is the cwd and <scratch>/plugin is the plugin copy.
-  # The condition name appears only under $results, which the run never gets as an argument or a path.
+  # The run folder has a neutral name: <scratch>/repo is the cwd, <scratch>/plugin the plugin copy,
+  # <scratch>/prompt.txt the stdin and <scratch>/out the stdout and stderr. The condition and the results
+  # path appear nowhere in the folder, in an argument or in a redirection of the claude process.
   scratch=$(mktemp -d "$tmpbase/run-XXXXXX")
+  trap 'rm -rf "$scratch"' EXIT
+  trap 'exit 1' HUP INT TERM
 fi
 work=$scratch/repo
 
-cmd=(env -u CLAUDE_CODE_AGENT -u CLAUDE_CODE_MESSAGING_SOCKET -u CLAUDE_CODE_MESSAGING_TOKEN
+# alarm survives exec, so perl ends the claude process (exit 142) when the time is up. macOS has no timeout command.
+env_args=("${git_env[@]}")
+for name in "${agent_env[@]}"; do
+  [ -z "${!name+x}" ] || env_args+=("$name=${!name}")
+done
+cmd=(/usr/bin/perl -e 'alarm shift; exec @ARGV' "$timeout"
+  env -i "${env_args[@]}"
   claude -p --verbose --model sonnet --output-format stream-json --setting-sources project)
 [ "$cond" = none ] || cmd+=(--plugin-dir "$scratch/plugin")
-cmd+=("${perm[@]}" --disallowedTools AskUserQuestion --max-budget-usd 1.00)
+cmd+=("${perm[@]}" --max-budget-usd 1.00)
 
 if [ -n "$dry" ]; then
   printf 'cd %s &&' "$work"
   printf ' %q' "${cmd[@]}"
-  printf ' < %q > %q 2> %q\n' "$fixture/prompt.txt" "$results/stream.jsonl" "$results/stderr.log"
+  printf ' < %q > %q 2> %q\n' "$scratch/prompt.txt" "$scratch/out/stream.jsonl" "$scratch/out/stderr.log"
   exit 0
 fi
 
-mkdir -p "$results"
-cp "$conditions/commit" "$results/plugin_commit"
+mkdir "$scratch/out"
+cp "$fixture/prompt.txt" "$scratch/prompt.txt"
 [ "$cond" = none ] || cp -R "$conditions/$cond/plugins/coding" "$scratch/plugin"
-
 mkdir "$work"
 cp -R "$fixture/repo/." "$work"
 find "$work" -name __pycache__ -prune -exec rm -rf {} +
-repo_git() {
-  git -C "$work" -c user.name=dev -c user.email=dev@example.com -c commit.gpgsign=false \
-    -c core.hooksPath=/dev/null -c core.excludesFile=/dev/null "$@"
-}
-repo_git init -q
-# The agent's own git commands read this file, not the user's ~/.gitconfig.
+repo_git() { env "${git_env[@]}" git -C "$work" "$@"; }
+# An empty template: the user's init.templateDir adds no hook to the copy.
+repo_git init -q --template=
+# The identity and the switches are in the copy's own config, which the agent's commits read too.
 for setting in user.name=dev user.email=dev@example.com commit.gpgsign=false core.hooksPath=/dev/null core.excludesFile=/dev/null; do
-  git -C "$work" config "${setting%%=*}" "${setting#*=}"
+  repo_git config "${setting%%=*}" "${setting#*=}"
 done
 repo_git add -A
 repo_git commit -q -m "initial commit"
 base=$(repo_git rev-parse HEAD)
 
 status=0
-(cd "$work" && export -n CONDITIONS_DIR RUNS_DIR && "${cmd[@]}") \
-  <"$fixture/prompt.txt" >"$results/stream.jsonl" 2>"$results/stderr.log" || status=$?
+(cd "$work" && "${cmd[@]}") <"$scratch/prompt.txt" >"$scratch/out/stream.jsonl" 2>"$scratch/out/stderr.log" || status=$?
+timed_out=no
+[ "$status" -ne 142 ] || timed_out=yes
+
+# Results are written only now, so a failed set-up leaves nothing that blocks the rerun.
+# mkdir without -p fails on an existing folder, so a finished run is never overwritten.
+mkdir -p "$runs"
+mkdir "$results"
+mv "$scratch/out/stream.jsonl" "$scratch/out/stderr.log" "$results/"
+cp "$conditions/commit" "$results/plugin_commit"
 echo "$status" >"$results/exit_code"
+echo "$timed_out" >"$results/timed_out"
 
 # Against the first commit, so that commits the run made are in the diff too.
 repo_git add -A
@@ -109,6 +138,5 @@ with open(sys.argv[1], encoding="utf-8", errors="replace") as handle:
             cost = event.get("total_cost_usd", "")
 print(cost)
 EOF
-# A later run must not find this run's solution.
-rm -rf "$scratch"
+# The trap removes the scratch folder, so a later run cannot find this run's solution.
 exit "$status"
