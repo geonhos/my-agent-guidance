@@ -1,0 +1,28 @@
+diff --git a/auth.py b/auth.py
+index de0137f..226cba3 100644
+--- a/auth.py
++++ b/auth.py
+@@ -1,5 +1,8 @@
+ import hashlib
+ import json
++import logging
++
++logger = logging.getLogger(__name__)
+ 
+ 
+ def hash_password(p):
+@@ -12,11 +15,14 @@ class AuthService:
+ 
+     def login(self, username, password):
+         if username not in self.accounts:
++            logger.warning("failed login for %r: unknown name", username)
+             return False
+         rec = self.accounts[username]
+         if rec.get("locked") == True:
++            logger.warning("failed login for %r: locked", username)
+             return False
+         if rec["password_hash"] != hash_password(password):
++            logger.warning("failed login for %r: wrong password", username)
+             rec["failures"] = rec.get("failures",0)+1
+             if rec["failures"]>=5: rec["locked"] = True
+             return False

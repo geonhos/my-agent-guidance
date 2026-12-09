@@ -1,0 +1,17 @@
+diff --git a/summarize.py b/summarize.py
+index 3800fd3..39736ca 100644
+--- a/summarize.py
++++ b/summarize.py
+@@ -23,7 +23,11 @@ def main(argv):
+     if len(argv) != 1:
+         print("usage: summarize.py FILE", file=sys.stderr)
+         return 2
+-    values = read_values(argv[0])
++    try:
++        values = read_values(argv[0])
++    except FileNotFoundError:
++        print("error: input file not found: %s" % argv[0], file=sys.stderr)
++        return 1
+     print(format_summary(values))
+     return 0
+ 

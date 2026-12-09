@@ -1,0 +1,40 @@
+diff --git a/service.py b/service.py
+index e2cf0b0..8568ad7 100644
+--- a/service.py
++++ b/service.py
+@@ -3,23 +3,23 @@ import copy
+ 
+ class UserService:
+     def __init__(self):
+-        self._users = {}
+-        self._next_user_id = 1
++        self._accounts = {}
++        self._next_account_id = 1
+ 
+     def create_user(self, name):
+-        user = {"id": self._next_user_id, "name": name, "active": True}
+-        self._users[user["id"]] = user
+-        self._next_user_id += 1
+-        return dict(user)
++        account = {"id": self._next_account_id, "name": name, "active": True}
++        self._accounts[account["id"]] = account
++        self._next_account_id += 1
++        return dict(account)
+ 
+     def get_user(self, user_id):
+-        user = self._find_user(user_id)
+-        return dict(user)
++        account = self._find_account(user_id)
++        return dict(account)
+ 
+     def deactivate_user(self, user_id):
+-        self._find_user(user_id)["active"]=False
++        self._find_account(user_id)["active"]=False
+ 
+-    def _find_user(self,user_id):
+-        if not user_id in self._users:
++    def _find_account(self,user_id):
++        if not user_id in self._accounts:
+             raise KeyError("no such user")
+-        return self._users[user_id]
++        return self._accounts[user_id]
