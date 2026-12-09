@@ -19,3 +19,7 @@ jobs:
         run: /bin/bash -c 'echo "$BASH_VERSION"; case $BASH_VERSION in 3.2.*) ;; *) exit 1 ;; esac'
       - name: Test the hooks
         run: /bin/bash tests/test-hooks.sh
+      - name: Test the experiment runner
+        run: /bin/bash experiments/coding-scope/test-runner.sh
+      - name: Check the experiment fixtures
+        run: /bin/bash experiments/coding-scope/check-fixtures.sh

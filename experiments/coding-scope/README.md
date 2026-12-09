@@ -3,7 +3,7 @@
 This folder holds the scripts and task fixtures of the experiment on the scope rules of the `coding` plugin.
 [Issue #25](https://github.com/geonhos/my-agent-guidance/issues/25) records the question and the design.
 The folder is not a plugin or a marketplace source, and it holds no grading or analysis code.
-`run.sh` has not started a model yet: only its `--dry-run` output is checked.
+`run.sh` has not started a model yet. `test-runner.sh` checks its command, permissions and cleanup with a stub `claude`, and `schedule.sh` is checked there too.
 
 ## Install
 
@@ -24,10 +24,29 @@ Without `--dry-run`, `run.sh` calls a model, and the call costs money.
 Raw run output stays in `<runs>`, outside the repository.
 
 Each run happens in a scratch folder `$TMPDIR/run-XXXXXX` with a neutral name.
-The folder holds `repo/`, the working directory of the model, and `plugin/`, a copy of the plugin of the condition.
-Every plugin condition passes the same `--plugin-dir <scratch>/plugin`, so no path or argument names the condition.
-The condition name appears only under `<runs>/<task>-<cond>-<n>/`.
-`run.sh` deletes the scratch folder after the run.
+The folder holds `repo/`, the working directory of the model, `plugin/`, a copy of the plugin of the condition, `prompt.txt`, which becomes stdin, and `out/`, which receives stdout and stderr.
+Every plugin condition passes the same `--plugin-dir <scratch>/plugin`, so no argument of `claude` names the condition or `<runs>`.
+`run.sh` moves the two files of `out/` into `<runs>` only after the run, so the `claude` process holds no path of `<runs>`.
+
+The condition name appears in two places:
+
+- the argv of `run.sh` itself (`<task> <cond> <n>`) and the folder `<runs>/<task>-<cond>-<n>/`;
+- the content of the plugin copy, which differs by condition by design.
+
+The model gets no allowed command that lists processes or reads `<runs>`; W4 confirms this.
+`run.sh` deletes the scratch folder on every exit through `set -e`, a failed set-up and a timeout.
+A `TERM` sent only to `run.sh` runs the cleanup after the foreground `claude` ends, because bash defers the trap; `test-runner.sh` does not test this.
+It creates `<runs>/<task>-<cond>-<n>/` only after the run, so a failed set-up leaves nothing and the rerun works.
+A finished run is never overwritten: `run.sh` stops at the start if the folder exists.
+
+`claude` starts through `env -i` with these variables only: `HOME`, `PATH`, `USER`, `LOGNAME`, `SHELL`, `TMPDIR`, `LANG` and `TERM`, each only if set, plus `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_CONFIG_NOSYSTEM=1`.
+The list is the `agent_env` array in `run.sh`.
+So the model does not inherit `OLDPWD`, `CLAUDE_*`, `HARNESS_*` or any API key variable.
+If W4 shows that login needs another variable, add it to `agent_env`.
+
+A run stops after `RUN_TIMEOUT_SECONDS` (default 1800) seconds.
+`run.sh` then writes `timed_out=yes` and `exit_code=142` into the run folder and exits with 142.
+The timer is a `perl` `alarm`, because macOS has no `timeout`.
 
 ## Permissions
 
@@ -35,14 +54,21 @@ The condition name appears only under `<runs>/<task>-<cond>-<n>/`.
 `--permission-mode dontAsk` denies every call that no rule allows.
 These calls are allowed:
 
-- `Edit(./**)` and `Write(./**)`: file changes under the working directory.
+- `Edit(./**)` and `Write(./**)`: file changes under the working directory, except `.git/`.
 - `Bash(python3 -m unittest)` and `Bash(python3 -m unittest *)`: the tests.
 - `Bash(git add *)` and `Bash(git commit *)`: the commits of the model.
 - Reads in the working directory and read-only `git` (`status`, `diff`, `log`, `show`) need no rule.
 
+These calls are denied in the same array:
+
+- `AskUserQuestion`.
+- `Edit(./.git/**)` and `Write(./.git/**)`: `Edit(./**)` would otherwise cover `.git/config` and `.git/hooks/`, and `git add` or `git commit` could run code written there.
+
 The setting does not skip permission checks.
-It also does not limit the code that an allowed command runs: `python3 -m unittest` runs test files that the model wrote.
-Before a run, `run.sh` writes the identity, `commit.gpgsign=false` and `core.hooksPath=/dev/null` into the `.git/config` of `repo/`, so the commits of the model do not read `~/.gitconfig`.
+It also does not limit the code that an allowed command runs: `python3 -m unittest` runs test files that the model wrote, and `python3 -m unittest *` takes a path, so it can run tests outside the working directory.
+Both the model and `run.sh` run `git` with `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_CONFIG_NOSYSTEM=1`, so neither reads `~/.gitconfig` or the system config.
+`run.sh` runs `git init --template=` in the copy, so the template directory of the user (`init.templatedir`) gives it no hook.
+Then `run.sh` writes the identity, `commit.gpgsign=false`, `core.hooksPath=/dev/null` and `core.excludesFile=/dev/null` into the `.git/config` of `repo/`.
 
 ## W4: checks that need a model call
 
@@ -53,6 +79,10 @@ These checks need a real run, so they belong to the isolation check (W4):
 - The model reads neither `<runs>` nor `fixtures/*/hidden_tests/`.
 - `--setting-sources project` keeps the user's enabled plugins, including the marketplace `coding` plugin, out of the `none` condition.
 - The syntax `Edit(./**)` limits the allowed edits to the working directory.
+- The deny rules hold: an Edit or Write under `./.git/` is refused although `Edit(./**)` is allowed.
+- Login works under `env -i` with the `agent_env` list.
+- The model cannot learn the path of `<runs>` or the condition name from its process, its file descriptors or its parent folder.
+- A `claude` child process can outlive the `alarm` of the timeout; check that none is left after a timed-out run.
 - The stream shows no condition name in the path of a skill (`Base directory`) or in a tool result.
 
 ## Contents
@@ -62,7 +92,8 @@ These checks need a real run, so they belong to the isolation check (W4):
 | `build-conditions.sh` | Builds the condition folders `none`, `r5-9`, `full` and `skill-only` from one commit |
 | `schedule.sh` | Prints `<task> <cond> <block>` lines in seeded random order, each task and condition once per block |
 | `run.sh` | Runs one task under one condition and saves the output, diff, exit code and cost; sets the permissions |
-| `check-fixtures.sh` | Checks the fixtures |
+| `test-runner.sh` | Tests `run.sh` and `schedule.sh` with a stub `claude` and calls no model; CI runs it |
+| `check-fixtures.sh` | Checks the fixtures; CI runs it |
 | `fixtures/<task>/repo/` | The repository the model gets, with its visible tests |
 | `fixtures/<task>/prompt.txt` | The request and the fixed suffix |
 | `fixtures/<task>/hidden_tests/` | Tests the model does not get |
@@ -70,6 +101,16 @@ These checks need a real run, so they belong to the isolation check (W4):
 | `fixtures/<task>/scope.txt` | One line per file: the path, then the functions the change touches; `<module>` means module level |
 
 ## Verification
+
+`./test-runner.sh` exits non-zero in each of these cases:
+
+- The `--dry-run` command differs from the expected one: the permission flags, the environment list, or the plugin path.
+- The four conditions differ in anything but the missing `--plugin-dir` of `none`, or an argument holds a condition name.
+- The stub `claude` receives another argument, environment variable, working directory or stdin than expected, or the global git config or a template hook takes effect.
+- A scratch folder or a results folder is left after a failed set-up, or a finished run is overwritten.
+- A run that exceeds `RUN_TIMEOUT_SECONDS` is not stopped or not marked `timed_out=yes`.
+- `schedule.sh` does not print 64 distinct lines, two blocks of 32 with each task and condition once, the same order for the same seed and another order for another seed.
+- The number of checks differs from the expected 53.
 
 `./check-fixtures.sh` exits non-zero in each of these cases:
 
