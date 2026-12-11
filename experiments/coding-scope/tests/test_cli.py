@@ -10,7 +10,7 @@ import unittest
 from unittest import mock
 
 import run
-from runner import core
+from runner import core, proc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXPERIMENT = os.path.dirname(HERE)
@@ -154,6 +154,14 @@ class RunTest(RunnerTest):
         job = os.path.join(self.runs, "A1-%s-1" % COND)
         self.assertEqual(("142\n", "yes\n"), (read(job, "exit_code"), read(job, "timed_out")))
 
+    def test_no_call_without_lsof(self):
+        # Without lsof a child that left the group is not found, and that shows only after the paid call.
+        with mock.patch.object(proc, "LSOF", "/nonexistent"), self.assertRaises(FileNotFoundError):
+            run.run_job(core.parse_job(self.job()), core.agent_env(self.env), lambda: False)
+        # The count only: a record made in this process holds the environment of the developer.
+        self.assertEqual(0, len(self.records()))
+        self.assertFalse(os.path.exists(self.runs) and os.listdir(self.runs))
+
     def test_claim_before_call(self):
         self.assertEqual(0, self.run_runner()[0])
         self.assertEqual(["A1-%s-1" % COND], self.records()[0]["claimed"])
@@ -166,7 +174,9 @@ class RunTest(RunnerTest):
             ("runs inside the repository", self.job(runs=os.path.join(EXPERIMENT, "runs")), None),
             ("plugin missing", self.job(cond="full"), None),
             ("plugin file unreadable", self.job(), lambda: os.chmod(os.path.join(plugin, "plugin.json"), 0)),
-            ("no claude", self.job(), lambda: os.rename(self.path("bin", "claude"), self.path("bin", "x"))),
+            # Each case breaks one thing, so the chmod of the case above is undone here.
+            ("no claude", self.job(), lambda: (os.chmod(os.path.join(plugin, "plugin.json"), 0o644),
+                                           os.rename(self.path("bin", "claude"), self.path("bin", "x")))),
         ]
         for name, text, break_it in cases:
             if break_it:

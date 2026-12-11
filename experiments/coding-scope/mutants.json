@@ -144,6 +144,30 @@
   "replace": ""
  },
  {
+  "id": "M07d",
+  "behaviour": "B07",
+  "test": "test_cli.RunTest.test_preflight_before_model",
+  "file": "run.py",
+  "find": "            os.rmdir(claim)\n",
+  "replace": "            pass\n"
+ },
+ {
+  "id": "M07e",
+  "behaviour": "B07",
+  "test": "test_cli.RunTest.test_preflight_before_model",
+  "file": "run.py",
+  "find": "len(jobs) != 1",
+  "replace": "len(jobs) < 1"
+ },
+ {
+  "id": "M07f",
+  "behaviour": "B07",
+  "test": "test_cli.RunTest.test_no_call_without_lsof",
+  "file": "run.py",
+  "find": "    if not os.access(proc.LSOF, os.X_OK):\n",
+  "replace": "    if False:\n"
+ },
+ {
   "id": "M08a",
   "behaviour": "B08",
   "test": "test_store.ClaimTest.test_claim_is_exclusive",
