@@ -56,12 +56,20 @@
   "replace": "    env = dict(environ)\n"
  },
  {
+  "id": "M04c",
+  "behaviour": "B04",
+  "test": "test_cli.RunTest.test_claude_gets_the_env_that_the_runner_gives",
+  "file": "runner/proc.py",
+  "find": "subprocess.Popen(argv, env=env,",
+  "replace": "subprocess.Popen(argv, env=None,"
+ },
+ {
   "id": "M05a",
   "behaviour": "B05",
   "test": "test_cli.RunTest.test_nothing_names_the_job",
   "file": "run.py",
-  "find": "    if argv[1:] != [\"--clean\"]:\n        # The kernel",
-  "replace": "    if argv[1:] == [\"never\"]:\n        # The kernel"
+  "find": "    if {name: value for name, value in os.environ.items() if name not in PYTHON_ENV} != env:\n",
+  "replace": "    if False:\n"
  },
  {
   "id": "M05b",
@@ -86,6 +94,14 @@
   "file": "run.py",
   "find": "            shutil.copytree(os.path.join(job.conditions, job.cond, \"plugins\", \"coding\"), plugin)",
   "replace": "            plugin = os.path.join(job.conditions, job.cond, \"plugins\", \"coding\")"
+ },
+ {
+  "id": "M05e",
+  "behaviour": "B05",
+  "test": "test_cli.RunTest.test_nothing_names_the_job",
+  "file": "runner/proc.py",
+  "find": "open(stdin_path, \"rb\")",
+  "replace": "open(os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + \"/fixtures/A1/prompt.txt\", \"rb\")"
  },
  {
   "id": "M06a",
@@ -168,6 +184,14 @@
   "replace": "    if False:\n"
  },
  {
+  "id": "M07g",
+  "behaviour": "B07",
+  "test": "test_cli.RunTest.test_argument_after_the_command_is_refused",
+  "file": "run.py",
+  "find": "    if not argv or argv[0] not in COMMANDS or argv[1:]:\n",
+  "replace": "    if not argv or argv[0] not in COMMANDS or argv[1:] not in ([], [\"--clean\"]):\n"
+ },
+ {
   "id": "M08a",
   "behaviour": "B08",
   "test": "test_store.ClaimTest.test_claim_is_exclusive",
@@ -200,6 +224,22 @@
   "replace": "os.makedirs(job.runs, exist_ok=True)  # the last step"
  },
  {
+  "id": "M08e",
+  "behaviour": "B08",
+  "test": "test_cli.RunTest.test_finished_job_is_not_paid_again",
+  "file": "run.py",
+  "find": "        claim = store.claim(job.runs, job.name)  # the last step, so a set-up failure leaves nothing\n        if stop():\n            raise Stopped\n        process = proc.start(core.claude_argv(job.cond, plugin), env, work, prompt,\n                             os.path.join(out, \"stream.jsonl\"), os.path.join(out, \"stderr.log\"))\n",
+  "replace": "        if stop():\n            raise Stopped\n        process = proc.start(core.claude_argv(job.cond, plugin), env, work, prompt,\n                             os.path.join(out, \"stream.jsonl\"), os.path.join(out, \"stderr.log\"))\n        claim = store.claim(job.runs, job.name)  # the last step, so a set-up failure leaves nothing\n"
+ },
+ {
+  "id": "M08f",
+  "behaviour": "B08",
+  "test": "test_cli.RunTest.test_running_job_is_not_paid_again",
+  "file": "runner/store.py",
+  "find": "    os.mkdir(final)  # the exclusive step: fails when the folder exists in any shape\n",
+  "replace": "    if os.path.isdir(final) and os.listdir(final):\n        raise FileExistsError(final)\n    os.makedirs(final, exist_ok=True)\n"
+ },
+ {
   "id": "M09a",
   "behaviour": "B09",
   "test": "test_store.KeepTest.test_final_is_all_or_nothing",
@@ -214,6 +254,14 @@
   "file": "runner/store.py",
   "find": "        _copy_all(out, partial, copy)\n",
   "replace": ""
+ },
+ {
+  "id": "M09c",
+  "behaviour": "B09",
+  "test": "test_store.KeepTest.test_results_become_final_by_one_rename",
+  "file": "runner/store.py",
+  "find": "        os.rename(partial, final)  # atomic; replaces the empty claim, fails when it is not empty\n",
+  "replace": "        os.rmdir(final)\n        shutil.copytree(partial, final)\n        shutil.rmtree(partial)\n"
  },
  {
   "id": "M10a",
@@ -250,10 +298,18 @@
  {
   "id": "M12b",
   "behaviour": "B12",
-  "test": "test_cli.RunTest.test_timeout_is_recorded",
+  "test": "test_cli.RunTest.test_call_ends_after_30_minutes",
   "file": "run.py",
   "find": "\"yes\\n\" if ending == \"timeout\" else \"no\\n\"",
   "replace": "\"no\\n\""
+ },
+ {
+  "id": "M12c",
+  "behaviour": "B12",
+  "test": "test_cli.RunTest.test_call_ends_after_30_minutes",
+  "file": "runner/core.py",
+  "find": "TIMEOUT_SECONDS = 1800\n",
+  "replace": "TIMEOUT_SECONDS = 180\n"
  },
  {
   "id": "M13a",
@@ -296,6 +352,22 @@
   "replace": "\" \".join(map(str, [pid for pid in proc.kill_leftovers(scratch) if False]))"
  },
  {
+  "id": "M14c",
+  "behaviour": "B14",
+  "test": "test_cli.RunTest.test_call_ends_after_30_minutes",
+  "file": "run.py",
+  "find": "proc.kill_leftovers(scratch))))\n",
+  "replace": "proc.kill_leftovers(scratch) if ending != \"timeout\" else [])))\n"
+ },
+ {
+  "id": "M14d",
+  "behaviour": "B14",
+  "test": "test_cli.RunTest.test_signal_during_call",
+  "file": "run.py",
+  "find": "proc.kill_leftovers(scratch))))\n",
+  "replace": "proc.kill_leftovers(scratch) if ending != \"stopped\" else [])))\n"
+ },
+ {
   "id": "M15a",
   "behaviour": "B15",
   "test": "test_cli.RunTest.test_signal_during_call",
@@ -326,6 +398,22 @@
   "file": "run.py",
   "find": "        _write(out, \"diff.patch\", store.diff(work, git_dir, base, env))\n",
   "replace": "        _write(out, \"diff.patch\", store.diff(work, git_dir, base, env))\n        if stop():\n            raise Stopped\n"
+ },
+ {
+  "id": "M17b",
+  "behaviour": "B17",
+  "test": "test_cli.RunTest.test_group_signal_after_call_finishes_the_save",
+  "file": "runner/store.py",
+  "find": ",\n                          start_new_session=True)\n",
+  "replace": ")\n"
+ },
+ {
+  "id": "M17c",
+  "behaviour": "B17",
+  "test": "test_cli.RunTest.test_group_signal_does_not_stop_the_leftover_search",
+  "file": "runner/proc.py",
+  "find": "stderr=subprocess.DEVNULL, start_new_session=True)",
+  "replace": "stderr=subprocess.DEVNULL)"
  },
  {
   "id": "M18a",
@@ -416,6 +504,14 @@
   "replace": "        if True:\n"
  },
  {
+  "id": "M23c",
+  "behaviour": "B23",
+  "test": "test_cli.RunTest.test_conditions_inside_the_repository_are_refused",
+  "file": "run.py",
+  "find": "    for path in (job.runs, job.conditions):\n",
+  "replace": "    for path in (job.runs,):\n"
+ },
+ {
   "id": "M24a",
   "behaviour": "B24",
   "test": "test_gate.GateTest.test_gate_fails_on_an_inert_mutant",
@@ -448,6 +544,22 @@
   "replace": "    if clean.returncode and False:\n"
  },
  {
+  "id": "M24e",
+  "behaviour": "B24",
+  "test": "test_gate.GateTest.test_gate_fails_on_a_mutant_that_applies_twice",
+  "file": "check_gate.py",
+  "find": "if source.count(mutant[\"find\"]) != 1:",
+  "replace": "if source.count(mutant[\"find\"]) == 0:"
+ },
+ {
+  "id": "M24f",
+  "behaviour": "B24",
+  "test": "test_gate.GateTest.test_gate_fails_when_the_test_of_a_mutant_does_not_run",
+  "file": "check_gate.py",
+  "find": "    if \"Ran 1 test\" not in done.stdout:\n",
+  "replace": "    if not done.stdout:\n"
+ },
+ {
   "id": "M25a",
   "behaviour": "B25",
   "test": "test_gate.GateTest.test_gate_fails_on_a_row_without_a_mutant",
@@ -462,5 +574,37 @@
   "file": "check_gate.py",
   "find": "        errors += [\"%s: no mutant fails %s\" % (row, test) for test in tests if test not in used]\n",
   "replace": ""
+ },
+ {
+  "id": "M25c",
+  "behaviour": "B25",
+  "test": "test_gate.GateTest.test_gate_fails_on_a_table_without_rows",
+  "file": "check_gate.py",
+  "find": "check_table(rows, mutants) if rows else [\"BEHAVIOURS.md has no row\"]",
+  "replace": "check_table(rows, mutants)"
+ },
+ {
+  "id": "M25d",
+  "behaviour": "B25",
+  "test": "test_gate.GateTest.test_gate_fails_on_a_bad_or_repeated_row",
+  "file": "check_gate.py",
+  "find": "            if len(cells) != 5 or cells[0] in rows:\n",
+  "replace": "            if False:\n"
+ },
+ {
+  "id": "M26a",
+  "behaviour": "B26",
+  "test": "test_cli.RunTest.test_output_that_cannot_be_saved_stays_and_is_named",
+  "file": "run.py",
+  "find": "            print(\"the paid output is still in %s\" % scratch, file=sys.stderr)\n",
+  "replace": "            pass\n"
+ },
+ {
+  "id": "M27a",
+  "behaviour": "B27",
+  "test": "test_cli.RunTest.test_fake_records_no_value_of_the_callers_environment",
+  "file": "tests/fake_claude.py",
+  "find": "    \"env\": sorted(os.environ),  # names only\n",
+  "replace": "    \"env\": sorted(os.environ),\n    \"kernel\": seen,\n"
  }
 ]
