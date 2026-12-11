@@ -60,9 +60,10 @@ class ProcTest(unittest.TestCase):
         options.setdefault("stopped", lambda: False)
         prompt = os.path.join(self.tmp, "prompt")
         open(prompt, "w").close()
-        return proc.run_agent([sys.executable, "-c", LEADER, self.pid_file, mode, session],
-                              {"PATH": "/usr/bin:/bin"}, self.tmp, prompt,
-                              os.path.join(self.tmp, "out"), os.path.join(self.tmp, "err"), **options)
+        process = proc.start([sys.executable, "-c", LEADER, self.pid_file, mode, session],
+                             {"PATH": "/usr/bin:/bin"}, self.tmp, prompt,
+                             os.path.join(self.tmp, "out"), os.path.join(self.tmp, "err"))
+        return proc.wait(process, **options)
 
     def test_timeout_kills_group(self):
         now = [0.0]

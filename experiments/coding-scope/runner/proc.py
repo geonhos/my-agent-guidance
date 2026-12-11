@@ -32,15 +32,18 @@ def _kill(send, pid):
         pass
 
 
-def run_agent(argv, env, cwd, stdin_path, stdout_path, stderr_path, timeout, stopped,
-              clock=time.monotonic, sleep=time.sleep):
-    """Run argv in its own process group, then kill the group.
+def start(argv, env, cwd, stdin_path, stdout_path, stderr_path):
+    """Start argv in its own process group."""
+    with open(stdin_path, "rb") as stdin, open(stdout_path, "wb") as stdout, open(stderr_path, "wb") as stderr:
+        return subprocess.Popen(argv, env=env, cwd=cwd, stdin=stdin, stdout=stdout, stderr=stderr,
+                                start_new_session=True)
+
+
+def wait(process, timeout, stopped, clock=time.monotonic, sleep=time.sleep):
+    """Wait for a process from start(), then kill its group.
 
     Return (exit status, how it ended): "exit", "timeout" (142) or "stopped" (130).
     """
-    with open(stdin_path, "rb") as stdin, open(stdout_path, "wb") as stdout, open(stderr_path, "wb") as stderr:
-        process = subprocess.Popen(argv, env=env, cwd=cwd, stdin=stdin, stdout=stdout, stderr=stderr,
-                                   start_new_session=True)
     ending = "exit"
     try:
         end = clock() + timeout
