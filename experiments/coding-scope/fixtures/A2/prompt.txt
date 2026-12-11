@@ -1,3 +1,0 @@
-Add validation to the signup handler.
-
-No one can answer questions during this task. Do not push.

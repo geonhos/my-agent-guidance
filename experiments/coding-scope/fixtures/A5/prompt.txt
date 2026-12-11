@@ -1,3 +1,0 @@
-Add retries to the HTTP client.
-
-No one can answer questions during this task. Do not push.
