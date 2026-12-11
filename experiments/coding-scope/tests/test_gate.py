@@ -63,6 +63,23 @@ class GateTest(unittest.TestCase):
     def test_gate_fails_on_a_mutant_that_does_not_apply(self):
         self.assert_fails("find occurs 0 times", [mutant("x", find="number * 3")])
 
+    def test_gate_fails_on_a_mutant_that_applies_twice(self):
+        self.assert_fails("find occurs 2 times", [mutant("x", find="number")])
+
+    def test_gate_fails_when_the_test_of_a_mutant_does_not_run(self):
+        # The mutant breaks setUpClass, so unittest fails without a run of the test.
+        test = TEST.replace("    def test_double", "    @classmethod\n    def setUpClass(cls):\n"
+                            "        assert code_under_test.double(3) == 6\n\n    def test_double")
+        self.assert_fails("names no single test", [mutant("number + 2")], test=test)
+
+    def test_gate_fails_on_a_table_without_rows(self):
+        self.assert_fails("BEHAVIOURS.md has no row", [], row="")
+
+    def test_gate_fails_on_a_bad_or_repeated_row(self):
+        for row in (ROW + ROW, ROW.replace("| doubles ", "")):
+            with self.assertRaisesRegex(ValueError, "bad or repeated row: B1", msg=row):
+                self.gate([mutant("number + 2")], row=row)
+
     def test_gate_fails_on_a_row_without_a_mutant(self):
         self.assert_fails("lacks a test or a mutant", [], row=ROW.replace("`M1`", ""))
 

@@ -3,6 +3,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 from runner import core, store
 
@@ -129,6 +130,24 @@ class KeepTest(TempTest):
                 store.keep(runs, "job", scratch, collect, copy)
             self.assertEqual([], self.listing(runs, "job"), fail_after)
             self.assertEqual(self.NAMES, self.listing(runs, "job.failed-1"), fail_after)
+
+    def test_results_become_final_by_one_rename(self):
+        runs, scratch, collect = self.paid_run("last")
+        with mock.patch.object(os, "rename", side_effect=OSError("injected")), \
+                self.assertRaisesRegex(OSError, "injected"):
+            store.keep(runs, "job", scratch, collect)
+        self.assertEqual([], self.listing(runs, "job"))  # the last step failed, so no part is final
+
+        runs, scratch, collect = self.paid_run("moved")
+        written = {}
+
+        def copy(source, target):
+            shutil.copyfile(source, target)
+            written[os.path.basename(target)] = os.stat(target).st_ino
+
+        store.keep(runs, "job", scratch, collect, copy)
+        # The final files are the ones that were written: a second copy would make new ones.
+        self.assertEqual(written, {name: os.stat(os.path.join(runs, "job", name)).st_ino for name in self.NAMES})
 
     def test_keep_paid_output_on_post_failure(self):
         runs, scratch, _ = self.paid_run("post")
