@@ -7,6 +7,10 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
+
+import run
+from runner import core
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXPERIMENT = os.path.dirname(HERE)
@@ -135,6 +139,20 @@ class RunTest(RunnerTest):
         added = {"LC_CTYPE", "__CF_USER_TEXT_ENCODING", "__PYVENV_LAUNCHER__"}
         self.assertEqual(["GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM", "HOME", "LANG", "PATH", "TMPDIR"],
                          sorted(set(self.records()[0]["env"]) - added))
+
+    def test_work_copy_holds_the_fixture_repo_only(self):
+        self.assertEqual(0, self.run_runner()[0])
+        fixture = os.listdir(os.path.join(EXPERIMENT, "fixtures", "A1", "repo"))
+        self.assertEqual(sorted(set(fixture) - {"__pycache__"} | {".git"}), self.records()[0]["files"])
+
+    def test_timeout_is_recorded(self):
+        # In this process, so that the test can shorten the 30 minutes. env holds the fake claude only.
+        self.plan(action="wait")
+        with mock.patch.object(core, "TIMEOUT_SECONDS", 1):
+            status = run.run_job(core.parse_job(self.job()), core.agent_env(self.env), lambda: False)
+        self.assertEqual(142, status)
+        job = os.path.join(self.runs, "A1-%s-1" % COND)
+        self.assertEqual(("142\n", "yes\n"), (read(job, "exit_code"), read(job, "timed_out")))
 
     def test_claim_before_call(self):
         self.assertEqual(0, self.run_runner()[0])

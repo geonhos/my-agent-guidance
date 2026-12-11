@@ -31,6 +31,7 @@ with open(os.path.join(HERE, "plan.json")) as handle:
 parent = os.getppid()
 runs = plan.get("runs", "")
 record = {
+    "files": sorted(os.listdir(".")),
     "pid": os.getpid(),
     "argv": sys.argv[1:],
     "env": sorted(os.environ),

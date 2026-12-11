@@ -1,0 +1,74 @@
+"""The gate on a tiny folder of its own: one module, one test, one row."""
+
+import contextlib
+import io
+import json
+import os
+import shutil
+import tempfile
+import unittest
+from unittest import mock
+
+import check_gate
+
+CODE = "def double(number):\n    return number * 2\n"
+TEST = """import unittest
+
+import code_under_test
+
+
+class DoubleTest(unittest.TestCase):
+    def test_double(self):
+        self.assertEqual(6, code_under_test.double(3))
+"""
+ROW = "| B1 | doubles | `double` | `test_code.DoubleTest.test_double` | `M1` |\n"
+
+
+def mutant(replace, find="number * 2", name="M1"):
+    return {"id": name, "behaviour": "B1", "file": "code_under_test.py", "find": find, "replace": replace,
+            "test": "test_code.DoubleTest.test_double"}
+
+
+class GateTest(unittest.TestCase):
+    def setUp(self):
+        self.folder = os.path.realpath(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.folder)
+        os.mkdir(os.path.join(self.folder, "tests"))
+
+    def gate(self, mutants, row=ROW, test=TEST):
+        files = {"code_under_test.py": CODE, "tests/__init__.py": "", "tests/test_code.py": test,
+                 "BEHAVIOURS.md": row, "mutants.json": json.dumps(mutants)}
+        for name, text in files.items():
+            with open(os.path.join(self.folder, name), "w") as handle:
+                handle.write(text)
+        output = io.StringIO()
+        with mock.patch.object(check_gate, "HERE", self.folder), contextlib.redirect_stdout(output):
+            return check_gate.main(), output.getvalue()
+
+    def assert_fails(self, reason, *args, **kwargs):
+        status, output = self.gate(*args, **kwargs)
+        self.assertEqual(1, status, output)
+        self.assertIn(reason, output)
+
+    def test_gate_passes_when_the_mutant_fails_its_test(self):
+        status, output = self.gate([mutant("number + 2")])
+        self.assertEqual(0, status, output)
+
+    def test_gate_fails_on_an_inert_mutant(self):
+        self.assert_fails("survived", [mutant("number * 2")])
+
+    def test_gate_fails_on_a_mutant_that_only_breaks_the_code(self):
+        self.assert_fails("not for the behaviour", [mutant("numbr * 2")])
+
+    def test_gate_fails_on_a_mutant_that_does_not_apply(self):
+        self.assert_fails("find occurs 0 times", [mutant("x", find="number * 3")])
+
+    def test_gate_fails_on_a_row_without_a_mutant(self):
+        self.assert_fails("lacks a test or a mutant", [], row=ROW.replace("`M1`", ""))
+
+    def test_gate_fails_on_a_test_without_a_mutant(self):
+        row = ROW.replace("test_double` |", "test_double` `test_code.DoubleTest.test_other` |")
+        self.assert_fails("no mutant fails", [mutant("number + 2")], row=row)
+
+    def test_gate_fails_when_the_unchanged_tests_fail(self):
+        self.assert_fails("the unchanged tests fail", [mutant("number + 2")], test=TEST.replace("6,", "7,"))

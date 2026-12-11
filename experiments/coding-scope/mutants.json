@@ -1,0 +1,442 @@
+[
+ {
+  "id": "M01a",
+  "behaviour": "B01",
+  "test": "test_core.CommandTest.test_argv_per_condition",
+  "file": "runner/core.py",
+  "find": "        argv += [\"--plugin-dir\", plugin_dir]\n",
+  "replace": "        argv += [\"--plugin-dir\", plugin_dir]\n    if cond == \"full\":\n        argv += [\"--effort\", \"max\"]\n"
+ },
+ {
+  "id": "M02a",
+  "behaviour": "B02",
+  "test": "test_core.CommandTest.test_permissions",
+  "file": "runner/core.py",
+  "find": ", \"Edit(./.git/**)\", \"Write(./.git/**)\",",
+  "replace": ","
+ },
+ {
+  "id": "M02b",
+  "behaviour": "B02",
+  "test": "test_core.CommandTest.test_permissions",
+  "file": "runner/core.py",
+  "find": "\"Bash(git commit *)\",\n",
+  "replace": "\"Bash(git commit *)\", \"Bash(python3 *)\",\n"
+ },
+ {
+  "id": "M02c",
+  "behaviour": "B02",
+  "test": "test_core.CommandTest.test_permissions",
+  "file": "runner/core.py",
+  "find": "\"dontAsk\"",
+  "replace": "\"bypassPermissions\""
+ },
+ {
+  "id": "M03a",
+  "behaviour": "B03",
+  "test": "test_core.CommandTest.test_budget_fixed",
+  "file": "runner/core.py",
+  "find": "BUDGET_USD = \"1.00\"",
+  "replace": "BUDGET_USD = \"2.00\""
+ },
+ {
+  "id": "M04a",
+  "behaviour": "B04",
+  "test": "test_core.CommandTest.test_agent_env",
+  "file": "runner/core.py",
+  "find": "    env = {name: environ[name] for name in AGENT_ENV_NAMES if name in environ}\n",
+  "replace": "    env = dict(environ)\n"
+ },
+ {
+  "id": "M04b",
+  "behaviour": "B04",
+  "test": "test_cli.RunTest.test_claude_env",
+  "file": "runner/core.py",
+  "find": "    env = {name: environ[name] for name in AGENT_ENV_NAMES if name in environ}\n",
+  "replace": "    env = dict(environ)\n"
+ },
+ {
+  "id": "M05a",
+  "behaviour": "B05",
+  "test": "test_cli.RunTest.test_nothing_names_the_job",
+  "file": "run.py",
+  "find": "    if argv[1:] != [\"--clean\"]:\n        # The kernel",
+  "replace": "    if argv[1:] == [\"never\"]:\n        # The kernel"
+ },
+ {
+  "id": "M05b",
+  "behaviour": "B05",
+  "test": "test_cli.RunTest.test_nothing_names_the_job",
+  "file": "run.py",
+  "find": "    os.close(0)\n    os.open(os.devnull, os.O_RDONLY)  # keeps the number 0 taken\n",
+  "replace": ""
+ },
+ {
+  "id": "M05c",
+  "behaviour": "B05",
+  "test": "test_cli.RunTest.test_nothing_names_the_job",
+  "file": "run.py",
+  "find": "    os.chdir(tempfile.gettempdir())",
+  "replace": "    tempfile.gettempdir()"
+ },
+ {
+  "id": "M05d",
+  "behaviour": "B05",
+  "test": "test_cli.RunTest.test_nothing_names_the_job",
+  "file": "run.py",
+  "find": "            shutil.copytree(os.path.join(job.conditions, job.cond, \"plugins\", \"coding\"), plugin)",
+  "replace": "            plugin = os.path.join(job.conditions, job.cond, \"plugins\", \"coding\")"
+ },
+ {
+  "id": "M06a",
+  "behaviour": "B06",
+  "test": "test_store.WorkCopyTest.test_prepare_work_copy",
+  "file": "runner/store.py",
+  "find": "\"--template=\", ",
+  "replace": ""
+ },
+ {
+  "id": "M06b",
+  "behaviour": "B06",
+  "test": "test_store.WorkCopyTest.test_prepare_work_copy",
+  "file": "runner/store.py",
+  "find": " (\"core.hooksPath\", \"/dev/null\"),",
+  "replace": ""
+ },
+ {
+  "id": "M06c",
+  "behaviour": "B06",
+  "test": "test_store.WorkCopyTest.test_prepare_work_copy",
+  "file": "runner/store.py",
+  "find": ", ignore=shutil.ignore_patterns(\"__pycache__\"))",
+  "replace": ")"
+ },
+ {
+  "id": "M06d",
+  "behaviour": "B06",
+  "test": "test_cli.RunTest.test_work_copy_holds_the_fixture_repo_only",
+  "file": "run.py",
+  "find": "store.prepare_work_copy(os.path.join(fixture, \"repo\"), work,",
+  "replace": "store.prepare_work_copy(fixture, work,"
+ },
+ {
+  "id": "M07a",
+  "behaviour": "B07",
+  "test": "test_cli.RunTest.test_preflight_before_model",
+  "file": "run.py",
+  "find": "        if job.cond != \"none\":\n",
+  "replace": "        if os.path.isdir(os.path.join(job.conditions, job.cond)):\n"
+ },
+ {
+  "id": "M07b",
+  "behaviour": "B07",
+  "test": "test_cli.RunTest.test_preflight_before_model",
+  "file": "run.py",
+  "find": "        core.check_outside(path, ROOT)\n",
+  "replace": "        pass\n"
+ },
+ {
+  "id": "M07c",
+  "behaviour": "B07",
+  "test": "test_cli.RunTest.test_preflight_before_model",
+  "file": "run.py",
+  "find": "        shutil.rmtree(scratch, ignore_errors=True)\n",
+  "replace": ""
+ },
+ {
+  "id": "M08a",
+  "behaviour": "B08",
+  "test": "test_store.ClaimTest.test_claim_is_exclusive",
+  "file": "runner/store.py",
+  "find": "    os.mkdir(final)  # the exclusive step",
+  "replace": "    os.makedirs(final, exist_ok=True)  # the exclusive step"
+ },
+ {
+  "id": "M08b",
+  "behaviour": "B08",
+  "test": "test_cli.RunTest.test_finished_job_is_not_paid_again",
+  "file": "runner/store.py",
+  "find": "    os.mkdir(final)  # the exclusive step",
+  "replace": "    os.makedirs(final, exist_ok=True)  # the exclusive step"
+ },
+ {
+  "id": "M08c",
+  "behaviour": "B08",
+  "test": "test_store.ClaimTest.test_claim_refuses_a_job_with_leftover_results",
+  "file": "runner/store.py",
+  "find": "    if leftovers:\n",
+  "replace": "    if False:\n"
+ },
+ {
+  "id": "M08d",
+  "behaviour": "B08",
+  "test": "test_cli.RunTest.test_claim_before_call",
+  "file": "run.py",
+  "find": "claim = store.claim(job.runs, job.name)  # the last step",
+  "replace": "os.makedirs(job.runs, exist_ok=True)  # the last step"
+ },
+ {
+  "id": "M09a",
+  "behaviour": "B09",
+  "test": "test_store.KeepTest.test_final_is_all_or_nothing",
+  "file": "runner/store.py",
+  "find": "        partial = os.path.join(runs, \".\" + name + \".partial\")\n        os.mkdir(partial)\n",
+  "replace": "        partial = final\n"
+ },
+ {
+  "id": "M09b",
+  "behaviour": "B09",
+  "test": "test_store.KeepTest.test_results_saved",
+  "file": "runner/store.py",
+  "find": "        _copy_all(out, partial, copy)\n",
+  "replace": ""
+ },
+ {
+  "id": "M10a",
+  "behaviour": "B10",
+  "test": "test_store.KeepTest.test_keep_paid_output_on_post_failure",
+  "file": "runner/store.py",
+  "find": "        os.mkdir(final + \".failed-1\")\n        _copy_all(out, final + \".failed-1\", copy)\n",
+  "replace": ""
+ },
+ {
+  "id": "M10b",
+  "behaviour": "B10",
+  "test": "test_cli.RunTest.test_failure_after_call_keeps_output",
+  "file": "run.py",
+  "find": "        store.keep(job.runs, job.name, scratch, collect)\n",
+  "replace": "        collect()\n        store.keep(job.runs, job.name, scratch, lambda: None)\n"
+ },
+ {
+  "id": "M11a",
+  "behaviour": "B11",
+  "test": "test_store.KeepTest.test_scratch_removed_last",
+  "file": "runner/store.py",
+  "find": "        _copy_all(out, final + \".failed-1\", copy)\n        shutil.rmtree(scratch)\n",
+  "replace": "        try:\n            _copy_all(out, final + \".failed-1\", copy)\n        finally:\n            shutil.rmtree(scratch)\n"
+ },
+ {
+  "id": "M12a",
+  "behaviour": "B12",
+  "test": "test_proc.ProcTest.test_timeout_kills_group",
+  "file": "runner/proc.py",
+  "find": "                ending = \"timeout\"\n",
+  "replace": "                ending = \"exit\"\n"
+ },
+ {
+  "id": "M12b",
+  "behaviour": "B12",
+  "test": "test_cli.RunTest.test_timeout_is_recorded",
+  "file": "run.py",
+  "find": "\"yes\\n\" if ending == \"timeout\" else \"no\\n\"",
+  "replace": "\"no\\n\""
+ },
+ {
+  "id": "M13a",
+  "behaviour": "B13",
+  "test": "test_proc.ProcTest.test_normal_exit_kills_group",
+  "file": "runner/proc.py",
+  "find": "    finally:\n        _kill(os.killpg, process.pid)\n",
+  "replace": "    finally:\n        if ending != \"exit\":\n            _kill(os.killpg, process.pid)\n"
+ },
+ {
+  "id": "M13b",
+  "behaviour": "B13",
+  "test": "test_proc.ProcTest.test_error_while_waiting_kills_group",
+  "file": "runner/proc.py",
+  "find": "    finally:\n        _kill(os.killpg, process.pid)\n",
+  "replace": "    except BaseException:\n        raise\n    else:\n        _kill(os.killpg, process.pid)\n"
+ },
+ {
+  "id": "M13c",
+  "behaviour": "B13",
+  "test": "test_proc.ProcTest.test_timeout_kills_group",
+  "file": "runner/proc.py",
+  "find": "        _kill(os.killpg, process.pid)",
+  "replace": "        _kill(os.kill, process.pid)"
+ },
+ {
+  "id": "M14a",
+  "behaviour": "B14",
+  "test": "test_proc.ProcTest.test_leftover_setsid_child",
+  "file": "runner/proc.py",
+  "find": "        _kill(os.kill, pid)\n",
+  "replace": "        pass\n"
+ },
+ {
+  "id": "M14b",
+  "behaviour": "B14",
+  "test": "test_cli.RunTest.test_leftover_child_is_killed_and_recorded",
+  "file": "run.py",
+  "find": "\" \".join(map(str, proc.kill_leftovers(scratch)))",
+  "replace": "\" \".join(map(str, [pid for pid in proc.kill_leftovers(scratch) if False]))"
+ },
+ {
+  "id": "M15a",
+  "behaviour": "B15",
+  "test": "test_cli.RunTest.test_signal_during_call",
+  "file": "runner/proc.py",
+  "find": "STOP_SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)",
+  "replace": "STOP_SIGNALS = (signal.SIGTERM,)"
+ },
+ {
+  "id": "M15b",
+  "behaviour": "B15",
+  "test": "test_proc.ProcTest.test_stop_kills_group",
+  "file": "runner/proc.py",
+  "find": "                ending = \"stopped\"\n",
+  "replace": "                ending = \"exit\"\n"
+ },
+ {
+  "id": "M16a",
+  "behaviour": "B16",
+  "test": "test_cli.RunTest.test_signal_before_call_starts_none",
+  "file": "run.py",
+  "find": "        if stop():\n            raise Stopped\n        process =",
+  "replace": "        process ="
+ },
+ {
+  "id": "M17a",
+  "behaviour": "B17",
+  "test": "test_cli.RunTest.test_signal_after_call_finishes_the_save",
+  "file": "run.py",
+  "find": "        _write(out, \"diff.patch\", store.diff(work, git_dir, base, env))\n",
+  "replace": "        _write(out, \"diff.patch\", store.diff(work, git_dir, base, env))\n        if stop():\n            raise Stopped\n"
+ },
+ {
+  "id": "M18a",
+  "behaviour": "B18",
+  "test": "test_core.CostTest.test_cost_parse",
+  "file": "runner/core.py",
+  "find": "cost = event.get(\"total_cost_usd\", \"\")",
+  "replace": "cost = cost or event.get(\"total_cost_usd\", \"\")"
+ },
+ {
+  "id": "M19a",
+  "behaviour": "B19",
+  "test": "test_store.WorkCopyTest.test_diff_includes_agent_commits",
+  "file": "runner/store.py",
+  "find": "    _git(work, git_dir, env, \"add\", \"-A\")\n",
+  "replace": "    git_dir = os.path.join(work, \".git\")\n    _git(work, git_dir, env, \"add\", \"-A\")\n"
+ },
+ {
+  "id": "M19b",
+  "behaviour": "B19",
+  "test": "test_store.WorkCopyTest.test_diff_includes_agent_commits",
+  "file": "runner/store.py",
+  "find": "    _git(work, git_dir, env, \"add\", \"-A\")\n",
+  "replace": "    _git(work, git_dir, env, \"add\", \"-u\")\n"
+ },
+ {
+  "id": "M20a",
+  "behaviour": "B20",
+  "test": "test_core.JobTest.test_parse_job_refuses_a_bad_job",
+  "file": "runner/core.py",
+  "find": "data[\"task\"] not in TASKS or data[\"cond\"] not in CONDITIONS",
+  "replace": "data[\"task\"] not in TASKS"
+ },
+ {
+  "id": "M20b",
+  "behaviour": "B20",
+  "test": "test_core.JobTest.test_parse_job_refuses_a_bad_job",
+  "file": "runner/core.py",
+  "find": " or not os.path.isabs(data[key])",
+  "replace": ""
+ },
+ {
+  "id": "M21a",
+  "behaviour": "B21",
+  "test": "test_cli.BatchTest.test_batch_stops_at_the_first_failed_job",
+  "file": "run.py",
+  "find": "        status = run_job(job, env, stop)  # a failure raises, so batch stops at it\n",
+  "replace": "        try:\n            status = run_job(job, env, stop)\n        except Exception:\n            status = 1\n"
+ },
+ {
+  "id": "M21b",
+  "behaviour": "B21",
+  "test": "test_cli.BatchTest.test_batch_reads_every_job_before_the_first_call",
+  "file": "run.py",
+  "find": "    jobs = [core.parse_job(line) for line in text.splitlines() if line.strip()]\n    if not jobs or (command == \"run\" and len(jobs) != 1):\n        raise ValueError(\"%s needs %s on stdin\" % (command, \"one job\" if command == \"run\" else \"jobs\"))\n    for job in jobs:\n",
+  "replace": "    for line in text.splitlines():\n        job = core.parse_job(line)\n"
+ },
+ {
+  "id": "M22a",
+  "behaviour": "B22",
+  "test": "test_core.ScheduleTest.test_schedule",
+  "file": "runner/core.py",
+  "find": "order.sample(cells, len(cells))",
+  "replace": "random.Random(seed).sample(cells, len(cells))"
+ },
+ {
+  "id": "M22b",
+  "behaviour": "B22",
+  "test": "test_core.ScheduleTest.test_schedule",
+  "file": "runner/core.py",
+  "find": "order = random.Random(seed)",
+  "replace": "order = random.Random()"
+ },
+ {
+  "id": "M23a",
+  "behaviour": "B23",
+  "test": "test_core.PathTest.test_paths_outside_repo",
+  "file": "runner/core.py",
+  "find": "current = os.path.realpath(path)",
+  "replace": "current = os.path.abspath(path)"
+ },
+ {
+  "id": "M23b",
+  "behaviour": "B23",
+  "test": "test_core.PathTest.test_paths_outside_repo",
+  "file": "runner/core.py",
+  "find": "        if parent == current:\n",
+  "replace": "        if True:\n"
+ },
+ {
+  "id": "M24a",
+  "behaviour": "B24",
+  "test": "test_gate.GateTest.test_gate_fails_on_an_inert_mutant",
+  "file": "check_gate.py",
+  "find": "    if done.returncode == 0:\n        return",
+  "replace": "    if done.returncode == 0 and False:\n        return"
+ },
+ {
+  "id": "M24b",
+  "behaviour": "B24",
+  "test": "test_gate.GateTest.test_gate_fails_on_a_mutant_that_only_breaks_the_code",
+  "file": "check_gate.py",
+  "find": "    if broken:\n",
+  "replace": "    if broken and False:\n"
+ },
+ {
+  "id": "M24c",
+  "behaviour": "B24",
+  "test": "test_gate.GateTest.test_gate_fails_on_a_mutant_that_does_not_apply",
+  "file": "check_gate.py",
+  "find": "if source.count(mutant[\"find\"]) != 1:\n",
+  "replace": "if source.count(mutant[\"find\"]) > 1:\n"
+ },
+ {
+  "id": "M24d",
+  "behaviour": "B24",
+  "test": "test_gate.GateTest.test_gate_fails_when_the_unchanged_tests_fail",
+  "file": "check_gate.py",
+  "find": "    if clean.returncode:\n",
+  "replace": "    if clean.returncode and False:\n"
+ },
+ {
+  "id": "M25a",
+  "behaviour": "B25",
+  "test": "test_gate.GateTest.test_gate_fails_on_a_row_without_a_mutant",
+  "file": "check_gate.py",
+  "find": "        if not tests or not names:\n",
+  "replace": "        if False:\n"
+ },
+ {
+  "id": "M25b",
+  "behaviour": "B25",
+  "test": "test_gate.GateTest.test_gate_fails_on_a_test_without_a_mutant",
+  "file": "check_gate.py",
+  "find": "        errors += [\"%s: no mutant fails %s\" % (row, test) for test in tests if test not in used]\n",
+  "replace": ""
+ }
+]

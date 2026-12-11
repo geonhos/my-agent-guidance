@@ -35,8 +35,6 @@ def run_job(job, env, stop):
     """Make one paid call and save its results. Return the exit status of claude."""
     for path in (job.runs, job.conditions):
         core.check_outside(path, ROOT)
-    if not os.access(proc.LSOF, os.X_OK):
-        raise FileNotFoundError("no %s: leftover processes cannot be found" % proc.LSOF)
     fixture = os.path.join(HERE, "fixtures", job.task)
     scratch = os.path.realpath(tempfile.mkdtemp(prefix="run-"))
     claim = None
