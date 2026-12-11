@@ -56,6 +56,8 @@ If the runner printed `the paid output is still in <folder>`, copy that folder b
   Such a test can open files outside the work copy by path, for example the hidden tests or `<runs>`, and can read process listings.
   The grading preparation, a later stage, will scan the record of each run for reads outside the work copy and flag it.
 - A `KILL` signal to the runner leaves `claude` running, and leaves the claim and the scratch folder.
+- `git` and `lsof` run in their own session with no time limit. After a signal, the runner waits as long as a helper hangs.
+- A `KILL` signal to the runner's group leaves a running helper alive, and leaves the claim and the scratch folder.
 
 ## W4: checks that need a model call
 

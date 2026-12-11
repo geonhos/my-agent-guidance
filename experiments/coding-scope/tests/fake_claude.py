@@ -15,9 +15,9 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-# The environment of this process and of its parent can hold the tokens of the developer: in a
-# test that calls the runner in its own process, the parent is that process. So no value read from
-# them goes into the record. The record says which strings of the test were found, nothing else.
+# The environment of this process and its parent can hold the developer's tokens. In a test that
+# runs the runner in-process, the parent is that process. So the record holds no value read from
+# them: it says only which test strings were found.
 def procargs(pid):
     """The argv and environment of a process as the kernel shows them (KERN_PROCARGS2)."""
     libc = ctypes.CDLL(None, use_errno=True)
