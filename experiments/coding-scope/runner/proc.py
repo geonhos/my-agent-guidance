@@ -68,8 +68,9 @@ def kill_leftovers(folder):
 
     This finds a child that left the group with setsid().
     """
+    # In its own session: a signal to the group of the runner (Ctrl-C) must not end the search.
     done = subprocess.run([LSOF, "-t", "+D", folder], cwd="/", stdout=subprocess.PIPE,
-                          stderr=subprocess.DEVNULL)  # lsof exits 1 when it finds nothing
+                          stderr=subprocess.DEVNULL, start_new_session=True)  # exit 1: nothing found
     pids = sorted({int(line) for line in done.stdout.split()} - {os.getpid()})
     for pid in pids:
         _kill(os.kill, pid)

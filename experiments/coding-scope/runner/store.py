@@ -11,7 +11,9 @@ WORK_CONFIG = (("user.name", "dev"), ("user.email", "dev@example.com"), ("commit
 
 
 def _run(argv, env, cwd):
-    done = subprocess.run(argv, env=env, cwd=cwd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    # In its own session: a signal to the group of the runner (Ctrl-C) must not end git half way.
+    done = subprocess.run(argv, env=env, cwd=cwd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          start_new_session=True)
     return done.stdout
 
 

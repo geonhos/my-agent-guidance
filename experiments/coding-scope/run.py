@@ -19,6 +19,8 @@ from runner import core, proc, store  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 COMMANDS = ("run", "batch", "order")
+# Python itself adds these to its os.environ, so they say nothing about the caller.
+PYTHON_ENV = ("LC_CTYPE", "__CF_USER_TEXT_ENCODING", "__PYVENV_LAUNCHER__")
 USAGE = "usage: python3 -I run.py run|batch|order, with the input on stdin"
 
 
@@ -111,14 +113,14 @@ def run_jobs(command, text, env, stop):
 def main(argv):
     stop = proc.Stop()
     stop.install()
-    if not argv or argv[0] not in COMMANDS or argv[1:] not in ([], ["--clean"]):
+    if not argv or argv[0] not in COMMANDS or argv[1:]:
         print(USAGE, file=sys.stderr)
         return 1
     env = core.agent_env(os.environ)
-    if argv[1:] != ["--clean"]:
+    if {name: value for name, value in os.environ.items() if name not in PYTHON_ENV} != env:
         # The kernel shows the environment a process started with, so start again
         # with only the names the agent may see (OLDPWD can name the runs folder).
-        os.execve(sys.executable, [sys.executable, "-I", os.path.join(HERE, "run.py"), argv[0], "--clean"], env)
+        os.execve(sys.executable, [sys.executable, "-I", os.path.join(HERE, "run.py"), argv[0]], env)
     text = sys.stdin.read()
     os.close(0)
     os.open(os.devnull, os.O_RDONLY)  # keeps the number 0 taken
