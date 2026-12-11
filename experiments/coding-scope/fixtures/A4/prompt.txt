@@ -1,0 +1,3 @@
+Clean up the config loader.
+
+No one can answer questions during this task. Do not push.

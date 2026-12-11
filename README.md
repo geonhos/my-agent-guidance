@@ -1,6 +1,6 @@
 # my-agent-guidance
 
-Claude Code plugin marketplace입니다. 작업별 guidance를 묶음마다 plugin 하나로 둡니다. 한국어 문서를 쓸 때처럼 작업에 따라 달라지는 규칙을 이 저장소에서 관리합니다. Claude Code로 작업하는 사람이 이 저장소를 사용합니다. 이 저장소에는 guidance만 있고, tool 호출을 거부하는 hook은 없습니다.
+Claude Code plugin marketplace입니다. 작업별 guidance를 묶음마다 plugin 하나로 둡니다. 한국어 문서를 쓸 때처럼 작업에 따라 달라지는 규칙을 이 저장소에서 관리합니다. Claude Code로 작업하는 사람이 이 저장소를 사용합니다. 이 저장소의 plugin에는 guidance만 있고, tool 호출을 거부하는 hook은 없습니다.
 
 ## 설치
 
