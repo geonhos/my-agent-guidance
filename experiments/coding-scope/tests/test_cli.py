@@ -186,6 +186,29 @@ class RunTest(RunnerTest):
         self.assertEqual(["run.py"], record["named"])
         self.assertEqual({"claude": [tmp], "runner": [tmp]}, record["under"])
 
+    def test_one_extra_caller_value_starts_again(self):
+        self.plan(names=[self.runs, "run.py"])
+        for n, name in enumerate(("OLDPWD", "GIT_CONFIG_GLOBAL", "LC_CTYPE"), 1):
+            env = dict(core.agent_env(self.env), **{name: self.runs})
+            process = self.popen([RUN, "run"], self.job(n=n), env)
+            _, err = process.communicate(timeout=60)
+            self.assertEqual(0, process.returncode, (name, err))
+            # run.py is the control: the probe finds what is there.
+            self.assertEqual(["run.py"], self.records()[n - 1]["named"], name)
+
+    def test_environment_that_still_differs_after_a_restart_stops(self):
+        # A Python that adds a name on each start, as another launcher could.
+        shim = self.path("bin", "python-adds")
+        write(shim, '#!/bin/sh\nEXTRA_PROBE=value-not-shown exec "%s" "$@"\n' % sys.executable)
+        os.chmod(shim, 0o755)
+        env = dict(core.agent_env(self.env), OLDPWD=self.runs)  # one extra value, so the runner starts again
+        process = self.drive("sys.executable = %r\nsys.exit(run.main(['run']))" % shim, env)
+        _, err = process.communicate(timeout=60)
+        self.assertEqual(1, process.returncode, err)
+        self.assertEqual(0, self.starts())
+        self.assertIn("EXTRA_PROBE", err)
+        self.assertNotIn("value-not-shown", err)
+
     def test_argument_after_the_command_is_refused(self):
         status, _, err = self.run_runner("run --clean")
         self.assertEqual(1, status, err)

@@ -68,7 +68,7 @@
   "behaviour": "B05",
   "test": "test_cli.RunTest.test_nothing_names_the_job",
   "file": "run.py",
-  "find": "    if {name: value for name, value in os.environ.items() if name not in PYTHON_ENV} != env:\n",
+  "find": "    if sorted(seen) != sorted(wanted):\n",
   "replace": "    if False:\n"
  },
  {
@@ -102,6 +102,46 @@
   "file": "runner/proc.py",
   "find": "open(stdin_path, \"rb\")",
   "replace": "open(os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + \"/fixtures/A1/prompt.txt\", \"rb\")"
+ },
+ {
+  "id": "RX1",
+  "behaviour": "B05",
+  "test": "test_cli.RunTest.test_one_extra_caller_value_starts_again",
+  "file": "run.py",
+  "find": "LAUNCHER_ENV = (b\"__CF_USER_TEXT_ENCODING\", b\"__PYVENV_LAUNCHER__\")\n",
+  "replace": "LAUNCHER_ENV = (b\"__CF_USER_TEXT_ENCODING\", b\"__PYVENV_LAUNCHER__\", b\"OLDPWD\")\n"
+ },
+ {
+  "id": "RX2",
+  "behaviour": "B05",
+  "test": "test_cli.RunTest.test_one_extra_caller_value_starts_again",
+  "file": "run.py",
+  "find": "    if sorted(seen) != sorted(wanted):\n",
+  "replace": "    if sorted(e.partition(b\"=\")[0] for e in seen) != sorted(e.partition(b\"=\")[0] for e in wanted):\n"
+ },
+ {
+  "id": "RX3",
+  "behaviour": "B05",
+  "test": "test_cli.RunTest.test_one_extra_caller_value_starts_again",
+  "file": "run.py",
+  "find": "    if sorted(seen) != sorted(wanted):\n",
+  "replace": "    if {e.partition(b\"=\")[0] for e in seen} - {e.partition(b\"=\")[0] for e in wanted} - {b\"OLDPWD\"}:\n"
+ },
+ {
+  "id": "M05f",
+  "behaviour": "B05",
+  "test": "test_cli.RunTest.test_one_extra_caller_value_starts_again",
+  "file": "run.py",
+  "find": "LAUNCHER_ENV = (b\"__CF_USER_TEXT_ENCODING\", b\"__PYVENV_LAUNCHER__\")\n",
+  "replace": "LAUNCHER_ENV = (b\"__CF_USER_TEXT_ENCODING\", b\"__PYVENV_LAUNCHER__\", b\"LC_CTYPE\")\n"
+ },
+ {
+  "id": "M05g",
+  "behaviour": "B05",
+  "test": "test_cli.RunTest.test_environment_that_still_differs_after_a_restart_stops",
+  "file": "run.py",
+  "find": "        if argv[1:] != [AGAIN]:\n",
+  "replace": "        if True:\n"
  },
  {
   "id": "M06a",
@@ -188,8 +228,8 @@
   "behaviour": "B07",
   "test": "test_cli.RunTest.test_argument_after_the_command_is_refused",
   "file": "run.py",
-  "find": "    if not argv or argv[0] not in COMMANDS or argv[1:]:\n",
-  "replace": "    if not argv or argv[0] not in COMMANDS or argv[1:] not in ([], [\"--clean\"]):\n"
+  "find": "argv[1:] not in ([], [AGAIN]):\n",
+  "replace": "argv[1:] not in ([], [AGAIN], [\"--clean\"]):\n"
  },
  {
   "id": "M08a",

@@ -19,8 +19,9 @@ from runner import core, proc, store  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 COMMANDS = ("run", "batch", "order")
-# Python itself adds these to its os.environ, so they say nothing about the caller.
-PYTHON_ENV = ("LC_CTYPE", "__CF_USER_TEXT_ENCODING", "__PYVENV_LAUNCHER__")
+# The python3 launcher sets these on each start, so they say nothing about the caller.
+LAUNCHER_ENV = (b"__CF_USER_TEXT_ENCODING", b"__PYVENV_LAUNCHER__")
+AGAIN = "--again"  # marks the second start; it only forbids a third one
 USAGE = "usage: python3 -I run.py run|batch|order, with the input on stdin"
 
 
@@ -113,14 +114,25 @@ def run_jobs(command, text, env, stop):
 def main(argv):
     stop = proc.Stop()
     stop.install()
-    if not argv or argv[0] not in COMMANDS or argv[1:]:
+    if not argv or argv[0] not in COMMANDS or argv[1:] not in ([], [AGAIN]):
         print(USAGE, file=sys.stderr)
         return 1
     env = core.agent_env(os.environ)
-    if {name: value for name, value in os.environ.items() if name not in PYTHON_ENV} != env:
-        # The kernel shows the environment a process started with, so start again
-        # with only the names the agent may see (OLDPWD can name the runs folder).
-        os.execve(sys.executable, [sys.executable, "-I", os.path.join(HERE, "run.py"), argv[0]], env)
+    # A process listing shows the environment a process started with. os.environ can differ from it:
+    # Python replaces LC_CTYPE in a C locale. So compare what the kernel shows, entry by entry.
+    seen = [entry for entry in proc.start_environment(os.getpid())
+            if entry.partition(b"=")[0] not in LAUNCHER_ENV]
+    wanted = [os.fsencode("%s=%s" % item) for item in env.items()]
+    if sorted(seen) != sorted(wanted):
+        if argv[1:] != [AGAIN]:
+            # Start again with only what the agent may see (OLDPWD can name the runs folder).
+            os.execve(sys.executable, [sys.executable, "-I", os.path.join(HERE, "run.py"), argv[0], AGAIN], env)
+        # Names only: a value can be a secret.
+        names = {entry.partition(b"=")[0].decode(errors="replace") if b"=" in entry else "?"
+                 for entry in seen if entry not in wanted}
+        print("error: the start environment still differs after a restart: %s" % " ".join(sorted(names)),
+              file=sys.stderr)
+        return 1
     text = sys.stdin.read()
     os.close(0)
     os.open(os.devnull, os.O_RDONLY)  # keeps the number 0 taken

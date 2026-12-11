@@ -1,8 +1,10 @@
 """Start claude, limit its time, and leave no process behind."""
 
+import ctypes
 import os
 import signal
 import subprocess
+import sys
 import time
 
 STOP_SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
@@ -23,6 +25,22 @@ class Stop:
 
     def __call__(self):
         return self.requested
+
+
+def start_environment(pid):
+    """The "name=value" bytes a process started with, as the kernel shows them (KERN_PROCARGS2)."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    mib = (ctypes.c_int * 3)(1, 49, pid)  # CTL_KERN, KERN_PROCARGS2
+    size = ctypes.c_size_t(1 << 20)
+    buffer = ctypes.create_string_buffer(size.value)
+    if libc.sysctl(mib, 3, buffer, ctypes.byref(size), None, 0):
+        raise OSError(ctypes.get_errno(), "sysctl")
+    argc = int.from_bytes(buffer.raw[:4], sys.byteorder)
+    # The path of the program, NUL padding, argc arguments, the environment, an empty string.
+    strings = buffer.raw[4:size.value].split(b"\0")
+    first = next(i for i in range(1, len(strings)) if strings[i])  # argv[0]
+    rest = strings[first + argc:]
+    return rest[:rest.index(b"")]
 
 
 def _kill(send, pid):
