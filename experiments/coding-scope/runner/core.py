@@ -64,6 +64,7 @@ def parse_cost(lines):
             continue
         if isinstance(event, dict) and event.get("type") == "result":
             cost = event.get("total_cost_usd", "")
+            cost = "" if cost is None else cost  # a null cost is no cost
     return cost
 
 

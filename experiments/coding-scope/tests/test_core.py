@@ -93,6 +93,7 @@ class CostTest(unittest.TestCase):
         result = '{"type": "result", "total_cost_usd": %s}'
         cases = [
             ("the last result event wins", [result % "0.1", '{"type": "assistant"}', result % "0.5"], 0.5),
+            ("a null cost is no value", [result % "0.1", result % "null"], ""),
             ("no result event", ['{"type": "assistant", "total_cost_usd": 9}'], ""),
             ("lines that are no JSON object", ["not json", "[1]", "", result % "0.25", "{cut"], 0.25),
         ]

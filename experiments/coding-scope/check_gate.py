@@ -24,15 +24,31 @@ BROKEN = ("NameError", "SyntaxError", "IndentationError", "ImportError", "Module
 ENV = {"HOME": os.path.expanduser("~"), "PATH": "/usr/bin:/bin", "TMPDIR": tempfile.gettempdir(), "LANG": "C"}
 
 
+# Words that claim more than the one path of a row.
+BANNED = re.compile(r"\b(any|every|ever|never|always|however|all|whatever)\b", re.IGNORECASE)
+
+
 def table(text):
-    """The rows of BEHAVIOURS.md: id -> (tests, mutant ids)."""
+    """The rows of BEHAVIOURS.md: id -> (tests, mutant ids). A row of a wrong shape raises."""
     rows = {}
     for line in text.splitlines():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if re.match(r"B\d+$", cells[0]):
-            if len(cells) != 5 or cells[0] in rows:
-                raise ValueError("bad or repeated row: %s" % cells[0])
-            rows[cells[0]] = tuple(re.findall(r"`([^`]+)`", cell) for cell in cells[3:])
+        if "|" not in line or not cells[0].startswith("B"):
+            continue
+        if not re.match(r"B\d+[a-z]?$", cells[0]):
+            raise ValueError("mistyped row id: %s" % cells[0])
+        if len(cells) != 7 or cells[0] in rows:
+            raise ValueError("bad or repeated row: %s" % cells[0])
+        row, when, result, uncovered = cells[:4]
+        if not uncovered:
+            raise ValueError("%s: the not covered cell is empty" % row)
+        if BANNED.search(when) or BANNED.search(result):
+            raise ValueError("%s: a banned word in when or result" % row)
+        if ";" in when:
+            raise ValueError("%s: when names more than one path" % row)
+        if any(len(cell.split()) > 25 for cell in cells):
+            raise ValueError("%s: a cell has more than 25 words" % row)
+        rows[row] = tuple(re.findall(r"`([^`]+)`", cell) for cell in cells[5:])
     return rows
 
 

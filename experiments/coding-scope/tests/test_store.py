@@ -145,7 +145,15 @@ class KeepTest(TempTest):
             shutil.copyfile(source, target)
             written[os.path.basename(target)] = os.stat(target).st_ino
 
-        store.keep(runs, "job", scratch, collect, copy)
+        real, seen = os.rename, []
+
+        def rename(source, target):
+            real(source, target)
+            seen.append(self.listing(runs, "job"))
+
+        with mock.patch.object(os, "rename", rename):
+            store.keep(runs, "job", scratch, collect, copy)
+        self.assertEqual([self.NAMES], seen)  # one rename, and all the files appear with it
         # The final files are the ones that were written: a second copy would make new ones.
         self.assertEqual(written, {name: os.stat(os.path.join(runs, "job", name)).st_ino for name in self.NAMES})
 

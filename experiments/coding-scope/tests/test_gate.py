@@ -21,7 +21,8 @@ class DoubleTest(unittest.TestCase):
     def test_double(self):
         self.assertEqual(6, code_under_test.double(3))
 """
-ROW = "| B1 | doubles | `double` | `test_code.DoubleTest.test_double` | `M1` |\n"
+NONE = "none checked beyond the when cell"
+ROW = "| B1 | a call | doubles | %s | `double` | `test_code.DoubleTest.test_double` | `M1` |\n" % NONE
 
 
 def mutant(replace, find="number * 2", name="M1"):
@@ -79,6 +80,40 @@ class GateTest(unittest.TestCase):
         for row in (ROW + ROW, ROW.replace("| doubles ", "")):
             with self.assertRaisesRegex(ValueError, "bad or repeated row: B1", msg=row):
                 self.gate([mutant("number + 2")], row=row)
+
+    def assert_refused(self, reason, row):
+        with self.assertRaisesRegex(ValueError, reason, msg=row):
+            self.gate([mutant("number + 2")], row=row)
+
+    def test_gate_fails_on_an_empty_not_covered_cell(self):
+        self.assert_refused("not covered cell is empty", ROW.replace(NONE, ""))
+
+    def test_gate_fails_on_a_banned_word_in_when(self):
+        self.assert_refused("banned word", ROW.replace("a call", "Every call"))
+
+    def test_gate_fails_on_a_banned_word_in_result(self):
+        self.assert_refused("banned word", ROW.replace("doubles", "always doubles"))
+
+    def test_gate_accepts_a_longer_word_and_a_banned_word_in_not_covered(self):
+        row = ROW.replace("doubles", "allowed to double").replace(NONE, "never checked with a string")
+        status, output = self.gate([mutant("number + 2")], row=row)
+        self.assertEqual(0, status, output)
+
+    def test_gate_fails_on_two_paths_in_when(self):
+        self.assert_refused("more than one path", ROW.replace("a call", "a call; a signal"))
+
+    def test_gate_fails_on_a_cell_over_25_words(self):
+        status, output = self.gate([mutant("number + 2")], row=ROW.replace("doubles", "word " * 25))
+        self.assertEqual(0, status, output)
+        self.assert_refused("more than 25 words", ROW.replace("doubles", "word " * 26))
+
+    def test_gate_fails_on_a_mistyped_id(self):
+        for name in ("B1x2", "B-1", "B"):
+            self.assert_refused("mistyped row id", ROW + ROW.replace("| B1 |", "| %s |" % name))
+
+    def test_gate_fails_on_a_row_without_a_test(self):
+        row = ROW.replace("`test_code.DoubleTest.test_double`", "")
+        self.assert_fails("lacks a test or a mutant", [mutant("number + 2")], row=row)
 
     def test_gate_fails_on_a_row_without_a_mutant(self):
         self.assert_fails("lacks a test or a mutant", [], row=ROW.replace("`M1`", ""))
