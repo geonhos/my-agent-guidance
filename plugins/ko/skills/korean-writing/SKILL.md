@@ -28,6 +28,7 @@ If the repository's own instructions (AGENTS.md, CONTRIBUTING.md) or your agent 
 - In the list, letter the options so that the user can answer in a few characters, for example "1A 2B".
 - Do not ask about a detail you can settle from the files or a common default. Settle it, then say what you chose.
 - A request that reads two ways is not such a detail: ask.
+- When the user asks back without choosing, answer first. If a choice is still needed, ask again in the same form as a first question. Use the multiple-choice tool of the session when it has one. In that case, do not list the options again as plain text. Ask again only what is still open; do not repeat a question the user has answered.
 
 ## Sentences
 - One point per sentence; split above 60 characters. A sentence that is long only because
