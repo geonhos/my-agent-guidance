@@ -27,7 +27,7 @@ print("\n".join(refs))
 '
 
 # Takes a hooks.json path. Accepts only the command "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh", run by SessionStart groups
-# of which at least one matches startup, and only when that file is executable under that exact name.
+# of which at least one matches startup. The file must be executable under that exact name.
 check_manifest='
 import json, os, re, sys
 root = os.path.dirname(os.path.dirname(sys.argv[1]))
