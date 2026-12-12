@@ -26,8 +26,8 @@ if not refs:
 print("\n".join(refs))
 '
 
-# Takes a hooks.json path. Accepts only the command "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh", run by a SessionStart group
-# whose matcher includes startup, and only when that file is executable under that exact name.
+# Takes a hooks.json path. Accepts only the command "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh", run by SessionStart groups
+# of which at least one matches startup, and only when that file is executable under that exact name.
 check_manifest='
 import json, os, re, sys
 root = os.path.dirname(os.path.dirname(sys.argv[1]))
@@ -51,14 +51,25 @@ groups = events.get("SessionStart", [])
 matchers = [group.get("matcher", "") for group in groups if any(entry["command"] == command for entry in group["hooks"])]
 if not matchers:
     sys.exit("no SessionStart group runs " + command)
+# Every entry names the command, so any entry under another event runs the script there.
+for event, others in events.items():
+    if event != "SessionStart" and any(group["hooks"] for group in others):
+        sys.exit("only SessionStart may run %s, but event %r runs it too" % (command, event))
 # Matcher forms from https://code.claude.com/docs/en/hooks (Matcher patterns, SessionStart).
 sources = {"startup", "resume", "clear", "compact", "fork"}
+starts = False
 for matcher in matchers:
+    if not isinstance(matcher, str):
+        sys.exit("SessionStart matcher is not a string: %r" % (matcher,))
     if matcher in ("", "*"):
+        starts = True
         continue
     names = {name.strip() for name in re.split(r"[|,]", matcher)}
-    if not re.fullmatch(r"[A-Za-z0-9_ ,|-]+", matcher) or not names <= sources or "startup" not in names:
-        sys.exit("SessionStart matcher is not a list of %s that includes startup: %r" % ("|".join(sorted(sources)), matcher))
+    if not re.fullmatch(r"[A-Za-z0-9_ ,|-]+", matcher) or not names <= sources:
+        sys.exit("SessionStart matcher is not a list of %s: %r" % ("|".join(sorted(sources)), matcher))
+    starts = starts or "startup" in names
+if not starts:
+    sys.exit("no SessionStart matcher includes startup: %r" % (matchers,))
 '
 
 check_sources='
@@ -87,7 +98,10 @@ for hook in plugins/*/hooks/session-start.sh; do
   before=$failures
 
   [ -x "$hook" ] || fail "$hook: not executable"
-  [ -f "${hook%/*}/hooks.json" ] || fail "$hook: no ${hook%/*}/hooks.json runs it"
+  manifest=${hook%/*}/hooks.json
+  # The *.json glob lists the names on disk: -f alone ignores case on the default macOS file system.
+  [ -f "$manifest" ] && printf '%s\n' plugins/*/hooks/*.json | grep -qxF "$manifest" ||
+    fail "$hook: no $manifest runs it"
   # hooks.json executes the file, so line 1 picks the interpreter.
   [ "$(head -n 1 "$hook")" = '#!/bin/bash' ] || fail "$hook: line 1 is not #!/bin/bash"
   if ! out=$(/bin/bash "$hook" </dev/null); then
