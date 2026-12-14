@@ -26,10 +26,12 @@ if not refs:
 print("\n".join(refs))
 '
 
-# Takes a hooks.json path. Accepts only a quoted ${CLAUDE_PLUGIN_ROOT}/<path> command that names an executable file.
+# Takes a hooks.json path. Accepts only the command "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh", run by SessionStart groups
+# of which at least one matches startup. The file must be executable under that exact name.
 check_manifest='
 import json, os, re, sys
 root = os.path.dirname(os.path.dirname(sys.argv[1]))
+command = "\"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\""
 with open(sys.argv[1], encoding="utf-8") as f:
     events = json.load(f)["hooks"]
 entries = [entry for groups in events.values() for group in groups for entry in group["hooks"]]
@@ -38,12 +40,36 @@ if not entries:
 for entry in entries:
     if entry["type"] != "command":
         sys.exit("hook type is not command: %r" % (entry["type"],))
-    match = re.fullmatch(r"\"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9_./-]+)\"", entry["command"])
-    if not match:
-        sys.exit("command is not a quoted ${CLAUDE_PLUGIN_ROOT} path: %r" % (entry["command"],))
-    target = os.path.join(root, match.group(1))
-    if not (os.path.isfile(target) and os.access(target, os.X_OK)):
-        sys.exit("command is not an executable file: " + target)
+    # Byte-exact: rejects a case-only difference, a ../ path and any other script.
+    if entry["command"] != command:
+        sys.exit("command is not %s: %r" % (command, entry["command"]))
+target = os.path.join(root, "hooks", "session-start.sh")
+# The listing has the names on disk: isfile alone ignores case on the default macOS file system.
+if "session-start.sh" not in os.listdir(os.path.join(root, "hooks")) or not os.access(target, os.X_OK):
+    sys.exit("command is not an executable file: " + target)
+groups = events.get("SessionStart", [])
+matchers = [group.get("matcher", "") for group in groups if any(entry["command"] == command for entry in group["hooks"])]
+if not matchers:
+    sys.exit("no SessionStart group runs " + command)
+# Every entry names the command, so any entry under another event runs the script there.
+for event, others in events.items():
+    if event != "SessionStart" and any(group["hooks"] for group in others):
+        sys.exit("only SessionStart may run %s, but event %r runs it too" % (command, event))
+# Matcher forms from https://code.claude.com/docs/en/hooks (Matcher patterns, SessionStart).
+sources = {"startup", "resume", "clear", "compact", "fork"}
+starts = False
+for matcher in matchers:
+    if not isinstance(matcher, str):
+        sys.exit("SessionStart matcher is not a string: %r" % (matcher,))
+    if matcher in ("", "*"):
+        starts = True
+        continue
+    names = {name.strip() for name in re.split(r"[|,]", matcher)}
+    if not re.fullmatch(r"[A-Za-z0-9_ ,|-]+", matcher) or not names <= sources:
+        sys.exit("SessionStart matcher is not a list of %s: %r" % ("|".join(sorted(sources)), matcher))
+    starts = starts or "startup" in names
+if not starts:
+    sys.exit("no SessionStart matcher includes startup: %r" % (matchers,))
 '
 
 check_sources='
@@ -72,6 +98,10 @@ for hook in plugins/*/hooks/session-start.sh; do
   before=$failures
 
   [ -x "$hook" ] || fail "$hook: not executable"
+  manifest=${hook%/*}/hooks.json
+  # The *.json glob lists the names on disk: -f alone ignores case on the default macOS file system.
+  [ -f "$manifest" ] && printf '%s\n' plugins/*/hooks/*.json | grep -qxF "$manifest" ||
+    fail "$hook: no $manifest runs it"
   # hooks.json executes the file, so line 1 picks the interpreter.
   [ "$(head -n 1 "$hook")" = '#!/bin/bash' ] || fail "$hook: line 1 is not #!/bin/bash"
   if ! out=$(/bin/bash "$hook" </dev/null); then
