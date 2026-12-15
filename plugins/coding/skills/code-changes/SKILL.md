@@ -30,7 +30,7 @@ Use these rules when you write, edit or review code. They favour caution over sp
     Where the project has no tests, name the command or the output that shows the change works.
 11. For a task with several steps, state a short plan, each step with its check: `1. <step> → verify: <check>`.
 12. Run the check, fix, and run it again until it passes.
-13. Before you say the work is done, fixed or passing, run its check in this session and read the output. Report the command and its result; if it did not pass, say what failed.
+13. Before you say the work is done, fixed or passing, run its check after your last change and read the output. Report the command and its result; if it did not pass, say what failed.
 14. Check the claim itself. For a bug fix, rerun the original failing command or input. For a sub-agent's work, read the diff, not its report. For a request with several parts, check each part.
 
 ## Review criteria

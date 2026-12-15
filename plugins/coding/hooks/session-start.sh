@@ -5,12 +5,12 @@
 set -eu
 
 text=$(cat <<'EOF'
-Coding rules (from Karpathy-inspired guidelines, see the skill for source and license). Before a non-trivial code change or a code review, load the `coding:code-changes` skill (Skill tool). For a trivial change, use judgment. Repository or agent-role instructions win where they differ.
+Coding rules (see the skill for sources and licenses). Before a non-trivial code change or a code review, load the `coding:code-changes` skill (Skill tool). For a trivial change, use judgment. Repository or agent-role instructions win where they differ.
 - Before coding, state the assumptions the change rests on. If the request reads two ways, ask; do not pick silently. If no one can answer, say which reading you chose. If a simpler approach exists, say so.
 - No feature, abstraction, option or error handling the task does not need.
 - Change only what the request needs: no edits to unrelated code, comments or formatting; match the existing style. Every changed line traces to the request.
 - Remove what your change made unused.
-- Define the check first (a test, a command, an output), then loop until it passes. Claim done only from output you ran in this session.
+- Define the check first (a test, a command, an output), then loop until it passes. Claim done only from a check you ran after your last change.
 EOF
 )
 
