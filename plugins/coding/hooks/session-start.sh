@@ -10,7 +10,7 @@ Coding rules (from Karpathy-inspired guidelines, see the skill for source and li
 - No feature, abstraction, option or error handling the task does not need.
 - Change only what the request needs: no edits to unrelated code, comments or formatting; match the existing style. Every changed line traces to the request.
 - Remove what your change made unused.
-- Define the check first (a test, a command, an output), then loop until it passes.
+- Define the check first (a test, a command, an output), then loop until it passes. Claim done only from output you ran in this session.
 EOF
 )
 
