@@ -38,3 +38,6 @@ web, backend 묶음은 아직 없습니다.
 ## Verification
 
 plugin을 로드해 본 결과는 [docs/probes.md](docs/probes.md)에 있습니다. GitHub에서 설치하는 방법은 시험하지 않았습니다.
+
+[tests/test-hooks.sh](tests/test-hooks.sh)는 hook, `hooks.json`, marketplace의 source 폴더를 검사합니다. 실행 명령은 `/bin/bash tests/test-hooks.sh`입니다.
+CI는 pull request와 `main` push 때 `macos-15`에서 이 테스트를 실행합니다. 설정은 [.github/workflows/test.yml](.github/workflows/test.yml)에 있습니다.
