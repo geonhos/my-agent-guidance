@@ -29,7 +29,7 @@ hook이 있는 plugin에서는 hook이 규칙의 짧은 형태를 세션 context
 | `git` | `git-workflow` | Git과 GitHub 작업 규칙 | 있음 |
 | `docs` | `document-structure` | 문서의 구조를 정하는 규칙 | 없음 |
 | `coding` | `code-changes` | 코드를 고칠 때 지키는 행동 규칙 | 있음 |
-| `testing` | `test-writing` | 테스트를 쓰고 실행하는 규칙 | 있음 |
+| `testing` | `test-writing`, `debugging` | 테스트를 쓰고 실행하는 규칙, 실패의 원인을 찾는 규칙 | 있음 |
 
 `coding`의 출처는 Jiayuan Zhang이 Karpathy의 글에서 정리한 `CLAUDE.md`(https://github.com/multica-ai/andrej-karpathy-skills)입니다. `coding`의 규칙은 그 일부를 골라 고쳐 쓴 것입니다. MIT License 고지문은 `plugins/coding/NOTICE`에 있습니다.
 
