@@ -1,5 +1,5 @@
 #!/bin/bash
-# Check every SessionStart hook, hooks.json and marketplace source folder. Exit non-zero if any check fails.
+# Check every SessionStart hook, hooks.json and marketplace source folder, and that each plugin outside no_hook has a hook. Exit non-zero if any check fails.
 # Run with /bin/bash: the hooks must work on the bash 3.2 of macOS. Needs python3 to parse JSON.
 set -u
 
@@ -78,10 +78,36 @@ with open(".claude-plugin/marketplace.json", encoding="utf-8") as f:
     plugins = json.load(f)["plugins"]
 if not isinstance(plugins, list) or not plugins:
     sys.exit("plugins is not a non-empty list")
+# Plugins with no SessionStart hook by design. Every other plugin must have one.
+no_hook = {"docs"}
+for plugin in plugins:
+    if not isinstance(plugin.get("name"), str):
+        sys.exit("a plugin has no name string: %r" % (plugin,))
+names = [plugin["name"] for plugin in plugins]
+if not no_hook <= set(names):
+    sys.exit("no_hook names a plugin that is not in the marketplace: %r" % sorted(no_hook - set(names)))
 for plugin in plugins:
     source = plugin["source"]
-    if not (isinstance(source, str) and source.startswith("./") and os.path.isdir(source)):
-        sys.exit("source is not an existing ./ folder: %r" % (source,))
+    # The hook loops glob plugins/*/hooks only. The listing also rejects a name with a slash, .. or another case.
+    allowed = ("./plugins/%s" % plugin["name"], "./plugins/%s/" % plugin["name"])
+    if not (source in allowed and plugin["name"] in os.listdir("plugins") and os.path.isdir(source)):
+        sys.exit("source of %s is not an existing %s folder: %r" % (plugin["name"], allowed[0], source))
+    # The listings have the names on disk: isdir and isfile alone ignore case on the default macOS file system.
+    has_hooks = "hooks" in os.listdir(source)
+    if plugin["name"] in no_hook:
+        # Any case: the default macOS file system opens Hooks as hooks.
+        if any(entry.lower() == "hooks" for entry in os.listdir(source)):
+            sys.exit("%s has a hooks folder, but no_hook lists it" % (plugin["name"],))
+        manifest = os.path.join(source, ".claude-plugin", "plugin.json")
+        if os.path.exists(manifest):
+            with open(manifest, encoding="utf-8") as f:
+                if "hooks" in json.load(f):
+                    sys.exit("%s has hooks in .claude-plugin/plugin.json, but no_hook lists it" % (plugin["name"],))
+    elif os.path.islink(os.path.join(source, "hooks")):
+        sys.exit("%s has a symlink as its hooks folder: %s" % (plugin["name"], source))
+    elif not (has_hooks and os.path.isdir(os.path.join(source, "hooks"))
+              and {"hooks.json", "session-start.sh"} <= set(os.listdir(os.path.join(source, "hooks")))):
+        sys.exit("%s has no hooks/hooks.json and hooks/session-start.sh: %s" % (plugin["name"], source))
 '
 
 failures=0
