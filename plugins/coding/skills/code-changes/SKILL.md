@@ -30,6 +30,8 @@ Use these rules when you write, edit or review code. They favour caution over sp
     Where the project has no tests, name the command or the output that shows the change works.
 11. For a task with several steps, state a short plan, each step with its check: `1. <step> → verify: <check>`.
 12. Run the check, fix, and run it again until it passes.
+13. Before you say the work is done, fixed or passing, run its check after your last change and read the output. Report the command and its result; if it did not pass, say what failed.
+14. Check the claim itself. For a bug fix, rerun the original failing command or input. For a sub-agent's work, read the diff, not its report. For a request with several parts, check each part.
 
 ## Review criteria
 Check only the lines a change adds, edits or deletes. Report an item when:
@@ -39,4 +41,4 @@ Check only the lines a change adds, edits or deletes. Report an item when:
 For each item give `file:line`, a short quote and the rule number. Collect the items in one list and use the report shape the review asks for.
 
 ## Source
-Adapted from CLAUDE.md in https://github.com/multica-ai/andrej-karpathy-skills (commit 2c60614) by Jiayuan Zhang, MIT License; derived from Andrej Karpathy's post https://x.com/karpathy/status/2015883857489522876. Rule 3, the second sentence of rule 6, the no-test fallback in rule 10, and the review criteria are this plugin's additions. License notice: NOTICE at the plugin root.
+Adapted from CLAUDE.md in https://github.com/multica-ai/andrej-karpathy-skills (commit 2c60614) by Jiayuan Zhang, MIT License; derived from Andrej Karpathy's post https://x.com/karpathy/status/2015883857489522876. Rule 3, the second sentence of rule 6, the no-test fallback in rule 10, and the review criteria are this plugin's additions. Rules 13-14 are adapted from obra/superpowers 5.1.0 `verification-before-completion` (MIT). License notices: NOTICE at the plugin root.

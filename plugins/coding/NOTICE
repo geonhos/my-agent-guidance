@@ -1,15 +1,20 @@
-This plugin's rules are adapted from CLAUDE.md in
+Rules 1-12 of this plugin are adapted from CLAUDE.md in
 https://github.com/multica-ai/andrej-karpathy-skills
 (commit 2c606141936f1eeef17fa3043a72095b4765b9c2), written by Jiayuan Zhang (GitHub: forrestchang)
 and derived from Andrej Karpathy's post https://x.com/karpathy/status/2015883857489522876.
 The rules were selected, reworded and shortened; see skills/code-changes/SKILL.md.
 
-The source repository declares the MIT License in its README and plugin manifest but has no license
+Rules 13-14 of skills/code-changes/SKILL.md are adapted from the verification-before-completion skill of
+https://github.com/obra/superpowers (version 5.1.0), written by Jesse Vincent. Its LICENSE file is the MIT License
+with the copyright line "Copyright (c) 2025 Jesse Vincent". The MIT License below applies to both sources.
+
+The Karpathy-derived source repository declares the MIT License in its README and plugin manifest but has no license
 file or copyright line. The notice below names its author as the copyright holder.
 
 MIT License
 
 Copyright (c) 2026 Jiayuan Zhang
+Copyright (c) 2025 Jesse Vincent (rules 13-14)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
