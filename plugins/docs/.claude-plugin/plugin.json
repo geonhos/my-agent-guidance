@@ -1,6 +1,6 @@
 {
   "name": "docs",
-  "description": "Document structure guidance: the document-structure skill for READMEs, decision records, research notes, troubleshooting pages, how-tos and plans.",
+  "description": "Document structure guidance: the document-structure skill. No hook.",
   "author": {
     "name": "geonhos"
   }
