@@ -33,6 +33,8 @@ hook이 있는 plugin에서는 hook이 규칙의 짧은 형태를 세션 context
 
 `coding`의 출처는 Jiayuan Zhang이 Karpathy의 글에서 정리한 `CLAUDE.md`(https://github.com/multica-ai/andrej-karpathy-skills)입니다. `coding`의 규칙은 그 일부를 골라 고쳐 쓴 것입니다. MIT License 고지문은 `plugins/coding/NOTICE`에 있습니다.
 
+`testing`의 `debugging` 스킬은 `systematic-debugging`(MIT)을 고쳐 쓴 것입니다. 출처는 obra/superpowers 5.1.0입니다. 고지문은 `plugins/testing/NOTICE`에 있습니다.
+
 web, backend 묶음은 아직 없습니다.
 
 ## Verification

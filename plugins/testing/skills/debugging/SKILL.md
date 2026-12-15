@@ -6,7 +6,7 @@ description: Rules for finding the cause of a bug. Load it when a test fails for
 # Debugging
 
 Use these rules to find a cause before you fix it. They apply to a failing test, a failing command, a build or configuration error and unexpected behaviour.
-Source: obra/superpowers 5.1.0 `systematic-debugging` (MIT), shortened and reworded; see `NOTICE`. If the repository's own instructions or your agent role's instructions set a different rule, follow those instructions.
+Source: obra/superpowers 5.1.0 `systematic-debugging` (MIT), shortened and reworded; license notice: `NOTICE` at the plugin root. If the repository's own instructions or your agent role's instructions set a different rule, follow those instructions.
 
 ## Find the cause
 1. Do not change code or configuration to fix a failure until you can name its cause.

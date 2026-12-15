@@ -1,6 +1,6 @@
 #!/bin/bash
-# SessionStart hook of the testing plugin: print the short form of the test-writing rules as additionalContext JSON.
-# Runs on macOS bash 3.2 (no jq, no bash 4 features). The full rules are in the test-writing skill.
+# SessionStart hook of the testing plugin: print the short form of the test-writing rules and the debugging bullet as additionalContext JSON.
+# Runs on macOS bash 3.2 (no jq, no bash 4 features). The full rules are in the test-writing and debugging skills.
 # Keep the text below free of apostrophes: bash 3.2 cannot parse one inside $(cat <<'EOF' ...) and the hook then prints nothing.
 set -eu
 
