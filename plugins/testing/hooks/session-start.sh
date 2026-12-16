@@ -1,6 +1,6 @@
 #!/bin/bash
-# SessionStart hook of the testing plugin: print the short form of the test-writing rules as additionalContext JSON.
-# Runs on macOS bash 3.2 (no jq, no bash 4 features). The full rules are in the test-writing skill.
+# SessionStart hook of the testing plugin: print the short form of the test-writing rules and the debugging bullet as additionalContext JSON.
+# Runs on macOS bash 3.2 (no jq, no bash 4 features). The full rules are in the test-writing and debugging skills.
 # Keep the text below free of apostrophes: bash 3.2 cannot parse one inside $(cat <<'EOF' ...) and the hook then prints nothing.
 set -eu
 
@@ -11,6 +11,7 @@ Testing rules. Load the `testing:test-writing` skill (Skill tool) before writing
 - When a test fails, fix the code. Never delete, skip or weaken a test to make it pass; change it only when the request changes the behaviour it asserts.
 - A test that fails and then passes on a rerun with no change is flaky: record it; do not rerun until green.
 - In the edit loop, run the tests for the changed code. Before finishing, run the full suite or the repository check command once.
+- For a bug, a failing command or unexpected behaviour, load the `testing:debugging` skill: find the cause before any fix.
 EOF
 )
 
