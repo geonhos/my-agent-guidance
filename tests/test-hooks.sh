@@ -203,6 +203,20 @@ skill_scalar() {
         *': '*) fail "$file:$lineno: $1 contains ': ' and is not wrapped in quotes"; return 1 ;;
         *:) fail "$file:$lineno: unsupported: $1 ends with a colon, wrap it in quotes"; return 1 ;;
       esac
+      # YAML reads these plain values as null, a boolean, a number or a date, not as a string.
+      lower=$(printf '%s' "$value" | tr 'A-Z' 'a-z')
+      nonstring=0
+      case $lower in
+        null | '~' | yes | no | true | false | on | off | .inf | +.inf | -.inf | .nan | 0x* | 0o* | 0b*) nonstring=1 ;;
+        *[!0-9+.:_-]*)
+          # An exponent such as 1e3 is a number too.
+          case $lower in [0-9]*) case $lower in *[!0-9+.:_e-]*) ;; *) nonstring=1 ;; esac ;; esac ;;
+        *) nonstring=1 ;;
+      esac
+      if [ "$nonstring" -eq 1 ]; then
+        fail "$file:$lineno: $1 is not a string (YAML reads $value as null, a boolean, a number or a date), wrap it in quotes"
+        return 1
+      fi
       ;;
   esac
   return 0
@@ -247,6 +261,9 @@ check_skill() {
         descs=$((descs + 1))
         if skill_scalar description "$rest"; then desc=$value; desc_ok=1; fi
         ;;
+      *)
+        skill_scalar "$key" "$rest" || true
+        ;;
     esac
   done <"$file"
   [ "$closed" -eq 1 ] || fail "$file: the frontmatter has no closing --- line"
@@ -262,11 +279,9 @@ check_skill() {
   fi
 }
 
-skills=0
-for dir in plugins/*/skills/*/; do
-  [ -d "$dir" ] || continue
-  dir=${dir%/}
-  before=$failures
+# Takes a skill folder. Checks its SKILL.md, or fails when the folder has none.
+check_skill_dir() {
+  dir=${1%/}
   # The glob lists the names on disk: -f alone ignores case on the default macOS file system.
   has_skill=0
   for entry in "$dir"/*; do
@@ -278,7 +293,99 @@ for dir in plugins/*/skills/*/; do
   else
     fail "$dir: no SKILL.md"
   fi
-  [ "$failures" -ne "$before" ] || echo "ok $dir/SKILL.md"
+}
+
+# Self-test of the frontmatter check. Each broken input must fail with the message part given with it, and each valid input must not fail.
+# check_skill_dir runs in a subshell, so its failures and counters do not reach the real run.
+selftest_root=$(mktemp -d) || exit 1
+trap 'rm -rf "$selftest_root"' EXIT
+selftest_n=0
+skills=0
+
+# Takes a label, a message part ('' for a valid input) and a skill folder. The folder name is the one the check compares with name:.
+selftest_check() {
+  out=$(check_skill_dir "$3" 2>&1)
+  if [ -z "$2" ]; then
+    case $out in *FAIL*) fail "self-test: the check rejected the valid input '$1': $out" ;; esac
+  else
+    case $out in
+      *"$2"*) ;;
+      *) fail "self-test: the check did not reject '$1' with '$2': got '$out'" ;;
+    esac
+  fi
+}
+
+# Takes a label, a message part, and the lines of a SKILL.md. A closing --- line follows them unless the label starts with "unclosed".
+selftest_skill() {
+  selftest_n=$((selftest_n + 1))
+  label=$1
+  part=$2
+  shift 2
+  mkdir -p "$selftest_root/$selftest_n/demo"
+  {
+    for line in "$@"; do printf '%s\n' "$line"; done
+    case $label in unclosed*) ;; *) printf '%s\n' '---' 'body' ;; esac
+  } >"$selftest_root/$selftest_n/demo/SKILL.md"
+  selftest_check "$label" "$part" "$selftest_root/$selftest_n/demo"
+}
+
+# Takes a label and the file name to put in an otherwise empty folder, or '' for none. The check must report a missing SKILL.md.
+selftest_folder() {
+  selftest_n=$((selftest_n + 1))
+  mkdir -p "$selftest_root/$selftest_n/demo"
+  [ -z "$2" ] || printf '%s\n' '---' 'name: demo' 'description: Rules for a demo.' '---' >"$selftest_root/$selftest_n/demo/$2"
+  selftest_check "$1" 'no SKILL.md' "$selftest_root/$selftest_n/demo"
+}
+
+ascii1024=$(head -c 1024 /dev/zero | tr '\0' 'a')
+korean1024=
+i=0
+while [ "$i" -lt 1024 ]; do korean1024="${korean1024}가"; i=$((i + 1)); done
+
+selftest_skill 'valid, plain' '' --- 'name: demo' 'description: Rules for a demo.'
+selftest_skill 'valid, quoted with a colon and a space' '' --- 'name: demo' 'description: "Rules: for a demo."' "license: 'MIT'"
+selftest_skill 'valid, 1024 characters' '' --- 'name: demo' "description: $ascii1024"
+selftest_skill 'valid, 1024 multibyte characters' '' --- 'name: demo' "description: $korean1024"
+selftest_skill 'line 1 is not ---' 'line 1 is not exactly ---' 'name: demo' 'description: Rules for a demo.' ---
+selftest_skill 'unclosed frontmatter' 'no closing ---' --- 'name: demo' 'description: Rules for a demo.'
+selftest_skill 'no name' 'expected one name: line, found 0' --- 'description: Rules for a demo.'
+selftest_skill 'two descriptions' 'expected one description: line, found 2' --- 'name: demo' 'description: One.' 'description: Two.'
+selftest_skill 'name is not the folder name' 'is not the folder name' --- 'name: other' 'description: Rules for a demo.'
+selftest_skill 'empty description' 'description is empty' --- 'name: demo' 'description:'
+selftest_skill 'empty quoted description' 'description is empty' --- 'name: demo' 'description: ""'
+selftest_skill 'description over 1024 characters' 'description has 1025 characters' --- 'name: demo' "description: ${ascii1024}a"
+selftest_skill 'block scalar' 'block scalar' --- 'name: demo' 'description: >' '  Rules for a demo.'
+selftest_skill 'continuation line' 'line is not key: value' --- 'name: demo' 'description: Rules for' '  a demo.'
+selftest_skill 'key without a space after the colon' 'line is not key: value' --- 'name:demo' 'description: Rules for a demo.'
+selftest_skill 'unclosed quote' 'does not close' --- 'name: demo' 'description: "Rules for a demo.'
+selftest_skill 'quote inside the quotes' 'holds its own quote' --- 'name: demo' 'description: "Rules "for" a demo."'
+selftest_skill 'backslash in double quotes' 'backslash inside double quotes' --- 'name: demo' 'description: "Rules \d for a demo."'
+selftest_skill 'colon and space in a plain value' "contains ': '" --- 'name: demo' 'description: Rules: for a demo.'
+selftest_skill 'trailing colon' 'ends with a colon' --- 'name: demo' 'description: Rules for a demo:'
+selftest_skill 'space and hash' "has ' #'" --- 'name: demo' 'description: Rules for a demo # note'
+selftest_skill 'leading indicator' 'YAML indicator' --- 'name: demo' 'description: [Rules] for a demo.'
+selftest_skill 'carriage return' 'carriage return or tab' --- 'name: demo' "description: Rules for a demo.$(printf '\r')"
+selftest_skill 'tab' 'carriage return or tab' --- 'name: demo' "description: Rules for$(printf '\t')a demo."
+selftest_skill 'null' 'is not a string' --- 'name: demo' 'description: null'
+selftest_skill 'tilde' 'is not a string' --- 'name: demo' 'description: ~'
+selftest_skill 'number' 'is not a string' --- 'name: demo' 'description: 123'
+selftest_skill 'exponent' 'is not a string' --- 'name: demo' 'description: 1e3'
+selftest_skill 'date' 'is not a string' --- 'name: demo' 'description: 2020-01-01'
+selftest_skill 'boolean yes' 'is not a string' --- 'name: demo' 'description: Yes'
+selftest_skill 'boolean off' 'is not a string' --- 'name: demo' 'description: OFF'
+selftest_skill 'non-string name' 'is not a string' --- 'name: true' 'description: Rules for a demo.'
+selftest_skill 'another key holds a nested mapping on one line' "contains ': '" --- 'name: demo' 'description: Rules for a demo.' 'metadata: foo: bar'
+selftest_skill 'another key holds a non-string' 'is not a string' --- 'name: demo' 'description: Rules for a demo.' 'version: 1.0'
+selftest_skill 'another key is empty' 'metadata is empty' --- 'name: demo' 'description: Rules for a demo.' 'metadata:'
+selftest_folder 'a folder without SKILL.md' ''
+selftest_folder 'a folder with skill.md in lower case' skill.md
+
+skills=0
+for dir in plugins/*/skills/*/; do
+  [ -d "$dir" ] || continue
+  before=$failures
+  check_skill_dir "$dir"
+  [ "$failures" -ne "$before" ] || echo "ok ${dir%/}/SKILL.md"
 done
 [ "$skills" -gt 0 ] || fail "no plugins/*/skills/*/SKILL.md found"
 
