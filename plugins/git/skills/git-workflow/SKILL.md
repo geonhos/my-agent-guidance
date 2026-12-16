@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: Git and GitHub workflow: issues, branch names, commit messages, pull requests and labels. Load before creating an issue, a branch, a commit, a pull request or a comment, before labelling or closing an issue, and before merging.
+description: "Git and GitHub workflow: issues, branch names, commit messages, pull requests and labels. Load before creating an issue, a branch, a commit, a pull request or a comment, before labelling or closing an issue, and before merging."
 ---
 
 # Git and GitHub workflow

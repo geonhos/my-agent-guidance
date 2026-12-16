@@ -1,5 +1,6 @@
 #!/bin/bash
-# Check every SessionStart hook, hooks.json and marketplace source folder, and that each plugin outside no_hook has a hook. Exit non-zero if any check fails.
+# Check every SessionStart hook, hooks.json and marketplace source folder, that each plugin outside no_hook has a hook,
+# and the frontmatter of every SKILL.md. Exit non-zero if any check fails.
 # Run with /bin/bash: the hooks must work on the bash 3.2 of macOS. Needs python3 to parse JSON.
 set -u
 
@@ -167,8 +168,122 @@ else
   fail ".claude-plugin/marketplace.json: source check failed"
 fi
 
+# Takes a key name and its raw value, and reads $file and $lineno. Sets $value (unquoted, no edge spaces) or fails and returns 1.
+# Line-based, so it accepts one shape: a single-line scalar that is plain or wrapped in one pair of matching quotes.
+# Every shape it cannot judge fails as "unsupported", so a file that a YAML parser rejects or reads differently never passes.
+skill_scalar() {
+  value=$2
+  while :; do case $value in ' '*) value=${value# } ;; *) break ;; esac; done
+  while :; do case $value in *' ') value=${value% } ;; *) break ;; esac; done
+  case $value in
+    '') fail "$file:$lineno: $1 is empty"; return 1 ;;
+    '|'* | '>'*) fail "$file:$lineno: unsupported: $1 is a block scalar (| or >), write it on one line"; return 1 ;;
+    '"'* | "'"*)
+      q=${value%"${value#?}"}
+      inner=${value#?}
+      case $inner in
+        *"$q") inner=${inner%?} ;;
+        *) fail "$file:$lineno: unsupported: $1 starts with a quote that does not close at the end of the line"; return 1 ;;
+      esac
+      case $inner in
+        *"$q"*) fail "$file:$lineno: unsupported: $1 holds its own quote character ($q) inside the quotes"; return 1 ;;
+      esac
+      # A double-quoted value reads escapes, and an invalid one is a parse error.
+      if [ "$q" = '"' ]; then
+        case $inner in *'\'*) fail "$file:$lineno: unsupported: $1 has a backslash inside double quotes"; return 1 ;; esac
+      fi
+      [ -n "${inner// /}" ] || { fail "$file:$lineno: $1 is empty"; return 1; }
+      value=$inner
+      ;;
+    *)
+      case $value in
+        '['* | ']'* | '{'* | '}'* | ','* | '&'* | '*'* | '!'* | '%'* | '@'* | '`'* | '#'* | '-' | '?' | ':' | '- '* | '? '* | ': '*)
+          fail "$file:$lineno: unsupported: $1 starts with a YAML indicator, wrap it in quotes"; return 1 ;;
+        *' #'*) fail "$file:$lineno: unsupported: $1 has ' #', YAML reads it as a comment, wrap it in quotes"; return 1 ;;
+        *': '*) fail "$file:$lineno: $1 contains ': ' and is not wrapped in quotes"; return 1 ;;
+        *:) fail "$file:$lineno: unsupported: $1 ends with a colon, wrap it in quotes"; return 1 ;;
+      esac
+      ;;
+  esac
+  return 0
+}
+
+# Takes a SKILL.md path and its folder name. The frontmatter is line 2 up to the first line that is exactly ---.
+# Reads with IFS= and -r so that leading spaces and backslashes reach the checks, and tests with case globs, not =~.
+check_skill() {
+  file=$1
+  folder=$2
+  lineno=0
+  closed=0
+  names=0
+  descs=0
+  name_ok=0
+  desc_ok=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    lineno=$((lineno + 1))
+    if [ "$lineno" -eq 1 ]; then
+      [ "$line" = '---' ] || { fail "$file: line 1 is not exactly ---"; return; }
+      continue
+    fi
+    if [ "$line" = '---' ]; then
+      closed=1
+      break
+    fi
+    case $line in
+      *$'\r'* | *$'\t'*) fail "$file:$lineno: unsupported: a carriage return or tab in the frontmatter"; continue ;;
+    esac
+    case $line in '' | '#'*) continue ;; esac
+    key=${line%%:*}
+    rest=${line#*:}
+    case $line in *:*) ;; *) fail "$file:$lineno: unsupported: line is not key: value"; continue ;; esac
+    case $key in '' | *[!A-Za-z0-9_-]*) fail "$file:$lineno: unsupported: line is not key: value"; continue ;; esac
+    case $rest in '' | ' '*) ;; *) fail "$file:$lineno: unsupported: line is not key: value"; continue ;; esac
+    case $key in
+      name)
+        names=$((names + 1))
+        if skill_scalar name "$rest"; then name=$value; name_ok=1; fi
+        ;;
+      description)
+        descs=$((descs + 1))
+        if skill_scalar description "$rest"; then desc=$value; desc_ok=1; fi
+        ;;
+    esac
+  done <"$file"
+  [ "$closed" -eq 1 ] || fail "$file: the frontmatter has no closing --- line"
+  [ "$names" -eq 1 ] || fail "$file: expected one name: line, found $names"
+  [ "$descs" -eq 1 ] || fail "$file: expected one description: line, found $descs"
+  if [ "$name_ok" -eq 1 ] && [ "$name" != "$folder" ]; then
+    fail "$file: name: $name is not the folder name $folder"
+  fi
+  if [ "$desc_ok" -eq 1 ]; then
+    # Characters, not bytes: dropping the UTF-8 continuation bytes leaves one byte per character.
+    chars=$(printf '%s' "$desc" | LC_ALL=C tr -d '\200-\277' | wc -c)
+    [ "$((chars))" -le 1024 ] || fail "$file: description has $((chars)) characters, the limit is 1024"
+  fi
+}
+
+skills=0
+for dir in plugins/*/skills/*/; do
+  [ -d "$dir" ] || continue
+  dir=${dir%/}
+  before=$failures
+  # The glob lists the names on disk: -f alone ignores case on the default macOS file system.
+  has_skill=0
+  for entry in "$dir"/*; do
+    [ "${entry##*/}" = "SKILL.md" ] && [ -f "$entry" ] && has_skill=1
+  done
+  if [ "$has_skill" -eq 1 ]; then
+    skills=$((skills + 1))
+    check_skill "$dir/SKILL.md" "${dir##*/}"
+  else
+    fail "$dir: no SKILL.md"
+  fi
+  [ "$failures" -ne "$before" ] || echo "ok $dir/SKILL.md"
+done
+[ "$skills" -gt 0 ] || fail "no plugins/*/skills/*/SKILL.md found"
+
 if [ "$failures" -gt 0 ]; then
   echo "$failures check(s) failed" >&2
   exit 1
 fi
-echo "all checks passed ($hooks hooks)"
+echo "all checks passed ($hooks hooks, $skills skills)"
