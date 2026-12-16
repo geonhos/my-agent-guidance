@@ -41,18 +41,19 @@ web, backend 묶음은 아직 없습니다.
 
 스킬은 `plugins/<plugin>/skills/<name>/SKILL.md`에 둡니다. frontmatter의 `name`은 폴더 이름과 같아야 합니다.
 
-- `description`에는 스킬이 다루는 내용과 스킬을 불러올 때를 씁니다. 길이는 1024자 이하입니다.
-- `description`에 `: `, ` #`, 맨 앞의 YAML 기호, 끝의 `:`가 있으면 따옴표로 감쌉니다.
-- YAML이 `null`, 숫자, `yes`처럼 문자열이 아닌 값으로 읽는 값도 감쌉니다. 확실하지 않으면 감쌉니다. 테스트는 판단할 수 없는 형태를 거부합니다.
+- `SKILL.md`의 1행은 `---`이고, 뒤의 `---` 행이 frontmatter를 닫습니다.
+- frontmatter에 `name:` 행과 `description:` 행은 각각 하나만 둡니다.
+- `description`에는 스킬이 다루는 내용과 스킬을 불러올 때를 씁니다. 길이는 1자 이상 1024자 이하이고, 감싼 따옴표는 세지 않습니다.
+- `description`의 값에 콜론과 공백(`: `)이 있으면 값 전체를 같은 따옴표(`"` 또는 `'`)로 감쌉니다.
 - 본문에 전체 규칙을 씁니다. plugin의 SessionStart hook에는 짧은 형태만 두고 스킬 이름을 적습니다.
 - 규칙은 bullet 하나에 하나씩 쓰고, 조건은 그 규칙 안에 씁니다.
 - 출처와 라이선스를 밝힙니다. 글을 고쳐 쓴 경우에는 plugin 폴더에 `NOTICE`를 둡니다.
 - hook의 heredoc에는 apostrophe를 쓰지 않습니다. bash 3.2가 파싱에 실패하고 hook이 아무것도 출력하지 않습니다.
-- `/bin/bash tests/test-hooks.sh`가 hook의 스킬 참조를 검사합니다. 테스트는 frontmatter의 모든 키 값 형태와 `name`, `description` 규칙을 검사합니다.
+- `/bin/bash tests/test-hooks.sh`가 hook의 스킬 참조를 검사합니다. 테스트는 `SKILL.md`가 이 규칙을 지키는지 검사합니다.
 
 ## Verification
 
 plugin을 로드해 본 결과는 [docs/probes.md](docs/probes.md)에 있습니다. GitHub에서 설치하는 방법은 시험하지 않았습니다.
 
-[tests/test-hooks.sh](tests/test-hooks.sh)는 hook, `hooks.json`, marketplace의 source 폴더, 모든 `SKILL.md`를 검사합니다. 테스트는 `SKILL.md`의 모든 키 값 형태와 `name`, `description` 규칙을 검사합니다. 실행 명령은 `/bin/bash tests/test-hooks.sh`입니다.
+[tests/test-hooks.sh](tests/test-hooks.sh)는 hook, `hooks.json`, marketplace의 source 폴더, 모든 `SKILL.md`를 검사합니다. 테스트는 `SKILL.md`가 "스킬을 쓰는 규칙"을 지키는지 검사합니다. 실행 명령은 `/bin/bash tests/test-hooks.sh`입니다.
 CI는 pull request와 `main` push 때 `macos-15`에서 이 테스트를 실행합니다. 설정은 [.github/workflows/test.yml](.github/workflows/test.yml)에 있습니다.
