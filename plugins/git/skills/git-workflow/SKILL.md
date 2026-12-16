@@ -44,6 +44,7 @@ Sources: Conventional Commits 1.0.0, Chris Beams, "How to Write a Git Commit Mes
 - Name: `<type>/<issue#>-<slug>`. The type is `feat`, `fix` or `docs`.
 - Slug: the issue title in lowercase ASCII, with every other character replaced by `-`, cut to at most 30 characters. Use `task` when nothing is left, for example for a Korean title.
 - Branch from the up-to-date default branch (`origin/HEAD`). Use one branch per issue.
+- Push with an explicit target: `git push -u origin <branch>`. Then check that `git ls-remote origin <branch>` shows your `HEAD` commit: exit code 0 alone does not prove that the branch was pushed.
 - After the merge, delete the branch, locally and on the remote.
 
 ## Commits
