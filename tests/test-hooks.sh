@@ -1,5 +1,6 @@
 #!/bin/bash
-# Check every SessionStart hook, hooks.json and marketplace source folder, and that each plugin outside no_hook has a hook. Exit non-zero if any check fails.
+# Check every SessionStart hook, hooks.json and marketplace source folder, that each plugin outside no_hook has a hook,
+# and the frontmatter of every SKILL.md. Exit non-zero if any check fails.
 # Run with /bin/bash: the hooks must work on the bash 3.2 of macOS. Needs python3 to parse JSON.
 set -u
 
@@ -167,8 +168,228 @@ else
   fail ".claude-plugin/marketplace.json: source check failed"
 fi
 
+# Sets $value to the text of $1 without its leading and trailing spaces.
+skill_value() {
+  value=$1
+  while :; do case $value in ' '*) value=${value# } ;; *) break ;; esac; done
+  while :; do case $value in *' ') value=${value% } ;; *) break ;; esac; done
+}
+
+# Takes a SKILL.md path and its folder name. The frontmatter is line 2 up to the first line that is exactly ---.
+# A name: or description: line is the key and a colon alone, or the key, a colon and a space, then the value.
+# The value is the text after the colon without its leading and trailing spaces.
+# A value is quoted when it starts and ends with the same quote character, " or ', and has two or more characters.
+check_skill() {
+  file=$1
+  folder=$2
+  lineno=0
+  closed=0
+  names=0
+  descs=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    lineno=$((lineno + 1))
+    if [ "$lineno" -eq 1 ]; then
+      [ "$line" = '---' ] || { fail "$file: line 1 is not exactly ---"; return; }
+      continue
+    fi
+    if [ "$line" = '---' ]; then
+      closed=1
+      break
+    fi
+    case $line in
+      'name:' | 'name: '*)
+        names=$((names + 1))
+        skill_value "${line#name:}"
+        name=$value
+        ;;
+      'description:' | 'description: '*)
+        descs=$((descs + 1))
+        desc_rest=${line#description:}
+        skill_value "$desc_rest"
+        desc=$value
+        ;;
+    esac
+  done <"$file"
+  [ "$closed" -eq 1 ] || fail "$file: the frontmatter has no closing --- line"
+  [ "$names" -eq 1 ] || fail "$file: expected one name: line, found $names"
+  [ "$descs" -eq 1 ] || fail "$file: expected one description: line, found $descs"
+  if [ "$names" -eq 1 ] && [ "$name" != "$folder" ]; then
+    fail "$file: name: $name is not the folder name $folder"
+  fi
+  if [ "$descs" -eq 1 ]; then
+    quoted=0
+    inner=$desc
+    case $desc in
+      '"'*'"' | "'"*"'") quoted=1; inner=${desc#?}; inner=${inner%?} ;;
+    esac
+    if [ -z "$inner" ]; then
+      fail "$file: description is empty"
+    fi
+    # Characters, not bytes: dropping the UTF-8 continuation bytes leaves one byte per character.
+    chars=$(printf '%s' "$inner" | LC_ALL=C tr -d '\200-\277' | wc -c)
+    [ "$((chars))" -le 1024 ] || fail "$file: description has $((chars)) characters, the limit is 1024"
+    # The ': ' is searched in the text as written, so a trailing space after a colon counts.
+    case $desc_rest in
+      *': '*) [ "$quoted" -eq 1 ] || fail "$file: description contains ': ' and is not wrapped in matching quotes" ;;
+    esac
+  fi
+}
+
+# Takes a skill folder. Checks its SKILL.md, or fails when the folder has none.
+check_skill_dir() {
+  dir=${1%/}
+  # The glob lists the names on disk: -f alone ignores case on the default macOS file system.
+  has_skill=0
+  for entry in "$dir"/*; do
+    [ "${entry##*/}" = "SKILL.md" ] && [ -f "$entry" ] && has_skill=1
+  done
+  if [ "$has_skill" -eq 1 ]; then
+    skills=$((skills + 1))
+    check_skill "$dir/SKILL.md" "${dir##*/}"
+  else
+    fail "$dir: no SKILL.md"
+  fi
+}
+
+# Self-test of the frontmatter check. Each broken input must fail with the message part given with it, and each valid input must not fail.
+# check_skill_dir runs in a subshell, so its failures and counters do not reach the real run.
+selftest_root=$(mktemp -d) || exit 1
+trap 'rm -rf "$selftest_root"' EXIT
+selftest_n=0
+skills=0
+
+# Takes a label, a message part ('' for a valid input) and a skill folder. The folder name is the one the check compares with name:.
+selftest_check() {
+  out=$(check_skill_dir "$3" 2>&1)
+  if [ -z "$2" ]; then
+    case $out in *FAIL*) fail "self-test: the check rejected the valid input '$1': $out" ;; esac
+  else
+    case $out in
+      *"$2"*) ;;
+      *) fail "self-test: the check did not reject '$1' with '$2': got '$out'" ;;
+    esac
+  fi
+}
+
+# Takes a label, a message part, and the lines of a SKILL.md. A closing --- line follows them unless the label starts with "unclosed".
+# The folder is named demo, or selftest_dir when that is set.
+selftest_skill() {
+  selftest_n=$((selftest_n + 1))
+  label=$1
+  part=$2
+  shift 2
+  mkdir -p "$selftest_root/$selftest_n/${selftest_dir-demo}"
+  {
+    for line in "$@"; do printf '%s\n' "$line"; done
+    case $label in unclosed*) ;; *) printf '%s\n' '---' 'body' ;; esac
+  } >"$selftest_root/$selftest_n/${selftest_dir-demo}/SKILL.md"
+  selftest_check "$label" "$part" "$selftest_root/$selftest_n/${selftest_dir-demo}"
+}
+
+# Takes a label, a message part and the exact content of a SKILL.md, written without adding a final newline.
+selftest_raw() {
+  selftest_n=$((selftest_n + 1))
+  mkdir -p "$selftest_root/$selftest_n/demo"
+  printf '%s' "$3" >"$selftest_root/$selftest_n/demo/SKILL.md"
+  selftest_check "$1" "$2" "$selftest_root/$selftest_n/demo"
+}
+
+# Takes a label and the file name to put in an otherwise empty folder ('' for none, a name ending in / for a folder). The check must report a missing SKILL.md.
+selftest_folder() {
+  selftest_n=$((selftest_n + 1))
+  mkdir -p "$selftest_root/$selftest_n/demo"
+  case $2 in
+    '') ;;
+    */) mkdir -p "$selftest_root/$selftest_n/demo/$2" ;;
+    *) printf '%s\n' '---' 'name: demo' 'description: Rules for a demo.' '---' >"$selftest_root/$selftest_n/demo/$2" ;;
+  esac
+  selftest_check "$1" 'no SKILL.md' "$selftest_root/$selftest_n/demo"
+}
+
+ascii1024=$(head -c 1024 /dev/zero | tr '\0' 'a')
+korean1024=
+i=0
+while [ "$i" -lt 1024 ]; do korean1024="${korean1024}가"; i=$((i + 1)); done
+korean1025="${korean1024}가"
+inverted1024=
+i=0
+while [ "$i" -lt 1024 ]; do inverted1024="${inverted1024}¿"; i=$((i + 1)); done
+del1025="${ascii1024}$(printf '\177')"
+
+selftest_skill 'valid, plain' '' --- 'name: demo' 'description: Rules for a demo.'
+selftest_skill 'valid, double-quoted with a colon and a space' '' --- 'name: demo' 'description: "Rules: for a demo."'
+selftest_skill 'valid, single-quoted with a colon and a space' '' --- 'name: demo' "description: 'Rules: for a demo.'"
+selftest_skill 'valid, spaces before a quoted value' '' --- 'name: demo' 'description:   "Rules: for a demo."'
+selftest_skill 'valid, 1024 characters' '' --- 'name: demo' "description: $ascii1024"
+selftest_skill 'valid, 1024 multibyte characters' '' --- 'name: demo' "description: $korean1024"
+selftest_skill 'valid, 1024 characters inside quotes' '' --- 'name: demo' "description: \"$ascii1024\""
+selftest_skill 'valid, 1024 characters whose last byte is 0xBF' '' --- 'name: demo' "description: $inverted1024"
+selftest_skill 'valid, trailing spaces after the values' '' --- 'name: demo  ' 'description: Rules for a demo.  '
+selftest_skill 'valid, trailing spaces after a quoted value' '' --- 'name: demo' 'description: "Rules: for a demo."  '
+selftest_skill 'valid, a colon without a space' '' --- 'name: demo' 'description: Rules a:b for a demo.'
+selftest_skill 'valid, a lone quote character is a plain value' '' --- 'name: demo' 'description: "'
+selftest_skill 'valid, a quoted description that contains name: ' '' --- 'name: demo' 'description: "Sets name: here"'
+selftest_skill 'valid, keys that end with name: or description:' '' --- 'name: demo' 'username:' 'username: x' 'my_description: y' 'my_description:' 'description: Rules for a demo.'
+selftest_skill 'valid, other keys that start with name or description' '' --- 'name: demo' 'names: x' 'description: Rules for a demo.' 'description_long: y'
+selftest_skill 'valid, lines after the closing --- are not frontmatter' '' --- 'name: demo' 'description: Rules for a demo.' --- 'name: other' 'description: One: two' ---
+selftest_dir='my skill' selftest_skill 'valid, a folder name with a space' '' --- 'name: my skill' 'description: Rules for a demo.'
+selftest_raw 'valid, no final newline' '' '---
+name: demo
+description: Rules for a demo.
+---'
+selftest_skill 'line 1 is not ---' 'line 1 is not exactly ---' 'name: demo' 'description: Rules for a demo.' ---
+selftest_skill 'line 1 is ---- ' 'line 1 is not exactly ---' ---- 'name: demo' 'description: Rules for a demo.'
+selftest_skill 'line 1 is --- with a trailing space' 'line 1 is not exactly ---' '--- ' 'name: demo' 'description: Rules for a demo.'
+selftest_skill 'unclosed frontmatter' 'no closing ---' --- 'name: demo' 'description: Rules for a demo.'
+selftest_skill 'unclosed, the only candidate closing line is ----' 'no closing ---' --- 'name: demo' 'description: Rules for a demo.' ----
+selftest_skill 'unclosed, the only candidate closing line is --- with a trailing space' 'no closing ---' --- 'name: demo' 'description: Rules for a demo.' '--- '
+selftest_raw 'unclosed, a closing --- with no final newline is missing' 'no closing ---' '---
+name: demo
+description: Rules for a demo.
+--'
+selftest_skill 'no name' 'expected one name: line, found 0' --- 'description: Rules for a demo.'
+selftest_skill 'two names' 'expected one name: line, found 2' --- 'name: demo' 'name: demo' 'description: Rules for a demo.'
+selftest_skill 'name without a space after the colon' 'expected one name: line, found 0' --- 'name:demo' 'description: Rules for a demo.'
+selftest_skill 'empty name' 'name:  is not the folder name' --- 'name:' 'description: Rules for a demo.'
+selftest_skill 'name differs from the folder name in case' 'is not the folder name' --- 'name: Demo' 'description: Rules for a demo.'
+selftest_skill 'name is another word' 'is not the folder name' --- 'name: other' 'description: Rules for a demo.'
+selftest_skill 'name continues the folder name' 'is not the folder name' --- 'name: demox' 'description: Rules for a demo.'
+selftest_skill 'name differs from the folder name in the last character' 'is not the folder name' --- 'name: demp' 'description: Rules for a demo.'
+selftest_skill 'name has a backslash' 'is not the folder name' --- 'name: de\mo' 'description: Rules for a demo.'
+selftest_skill 'name is a prefix of the folder name' 'is not the folder name' --- 'name: dem' 'description: Rules for a demo.'
+selftest_skill 'no description' 'expected one description: line, found 0' --- 'name: demo'
+selftest_skill 'description without a space after the colon' 'expected one description: line, found 0' --- 'name: demo' 'description:x'
+selftest_skill 'two descriptions' 'expected one description: line, found 2' --- 'name: demo' 'description: One.' 'description: Two.'
+selftest_skill 'empty description' 'description is empty' --- 'name: demo' 'description:'
+selftest_skill 'empty double-quoted description' 'description is empty' --- 'name: demo' 'description: ""'
+selftest_skill 'empty single-quoted description' 'description is empty' --- 'name: demo' "description: ''"
+selftest_skill 'description over 1024 characters' 'description has 1025 characters' --- 'name: demo' "description: ${ascii1024}a"
+selftest_skill 'description over 1024 multibyte characters' 'description has 1025 characters' --- 'name: demo' "description: ${korean1025}"
+selftest_skill 'description over 1024 characters, the last one is DEL' 'description has 1025 characters' --- 'name: demo' "description: $del1025"
+selftest_skill 'plain description with a colon and a space' "contains ': '" --- 'name: demo' 'description: Rules: for a demo.'
+selftest_skill 'colon and a trailing space' "contains ': '" --- 'name: demo' 'description: Rules for a demo: '
+selftest_skill 'opening quote only' "contains ': '" --- 'name: demo' 'description: "Rules: for a demo.'
+selftest_skill 'mismatched quotes' "contains ': '" --- 'name: demo' "description: \"Rules: for a demo.'"
+selftest_skill 'mismatched quotes, single then double' "contains ': '" --- 'name: demo' "description: 'Rules: for a demo.\""
+selftest_skill 'closing quote only' "contains ': '" --- 'name: demo' 'description: Rules: for a demo."'
+selftest_skill 'a lone quote character with a colon and a space' "contains ': '" --- 'name: demo' 'description: Rules: "'
+selftest_folder 'a folder without SKILL.md' ''
+selftest_folder 'a folder with skill.md in lower case' skill.md
+selftest_folder 'a folder with SKILL.md.bak' SKILL.md.bak
+selftest_folder 'a folder with README-SKILL.md' README-SKILL.md
+selftest_folder 'a folder whose SKILL.md is a directory' SKILL.md/
+
+skills=0
+for dir in plugins/*/skills/*/; do
+  [ -d "$dir" ] || continue
+  before=$failures
+  check_skill_dir "$dir"
+  [ "$failures" -ne "$before" ] || echo "ok ${dir%/}/SKILL.md"
+done
+[ "$skills" -gt 0 ] || fail "no plugins/*/skills/*/SKILL.md found"
+
 if [ "$failures" -gt 0 ]; then
   echo "$failures check(s) failed" >&2
   exit 1
 fi
-echo "all checks passed ($hooks hooks)"
+echo "all checks passed ($hooks hooks, $skills skills)"
